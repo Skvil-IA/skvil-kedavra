@@ -3,6 +3,8 @@
 // Authentication: X-Admin-Secret entered at runtime, stored in sessionStorage.
 // All API calls go to https://api.skvil.com from the browser.
 import '../../styles/global.css'
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const isDemo = base !== ''
 ---
 
 <!DOCTYPE html>
@@ -13,11 +15,12 @@ import '../../styles/global.css'
   <meta name="robots" content="noindex, nofollow">
   <meta name="x-api-url" content={import.meta.env.PUBLIC_API_URL ?? 'https://api.skvil.com'}>
   <title>skvil admin</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  {isDemo && <script is:inline src={`${base}/mock-api.js`}></script>}
+  <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`}>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin.css">
+  <link rel="stylesheet" href={`${base}/admin.css`}>
 </head>
 <body>
 
@@ -99,7 +102,7 @@ import '../../styles/global.css'
 <!-- ── Toasts ─────────────────────────────────────────── -->
 <div id="toast-container"></div>
 
-<script is:inline src="/admin.js"></script>
+<script is:inline src={`${base}/admin.js`}></script>
 
 </body>
 </html>

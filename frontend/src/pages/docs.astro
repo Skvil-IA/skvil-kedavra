@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 ---
 
 <BaseLayout
@@ -16,7 +17,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     <!-- Sidebar -->
     <aside class="docs-sidebar" id="sidebar">
       <div class="sidebar-header">
-        <a href="/" class="sidebar-back">&larr; skvil.com</a>
+        <a href={`${base}/`} class="sidebar-back">&larr; skvil.com</a>
         <span class="sidebar-title">API Docs</span>
       </div>
       <nav class="sidebar-nav">
@@ -619,10 +620,10 @@ import BaseLayout from '../layouts/BaseLayout.astro'
       <!-- Footer -->
       <footer class="docs-footer">
         <div class="footer-links">
-          <a href="/">Home</a>
-          <a href="/llms-full.txt">Agent docs</a>
-          <a href="/privacy/">Privacy</a>
-          <a href="/terms/">Terms</a>
+          <a href={`${base}/`}>Home</a>
+          <a href={`${base}/llms-full.txt`}>Agent docs</a>
+          <a href={`${base}/privacy/`}>Privacy</a>
+          <a href={`${base}/terms/`}>Terms</a>
         </div>
         <p class="footer-meta">skvil <span class="claw-mark">///</span> security layer for AI agent ecosystems</p>
       </footer>

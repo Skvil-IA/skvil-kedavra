@@ -8,13 +8,14 @@ interface Props {
 
 const { lang } = Astro.props
 const t = useTranslations(lang)
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 ---
 
 <!-- Language switcher (fixed, below banner) -->
 <div class="lang-switch">
-  <a href="/" class:list={[{ active: lang === 'en' }]} onclick="try{localStorage.setItem('skvil-lang','en')}catch(e){}">EN</a>
+  <a href={`${base}/`} class:list={[{ active: lang === 'en' }]} onclick="try{localStorage.setItem('skvil-lang','en')}catch(e){}">EN</a>
   <span class="lang-sep">|</span>
-  <a href="/pt-br/" class:list={[{ active: lang === 'pt-br' }]} onclick="try{localStorage.setItem('skvil-lang','pt-br')}catch(e){}">PT</a>
+  <a href={`${base}/pt-br/`} class:list={[{ active: lang === 'pt-br' }]} onclick="try{localStorage.setItem('skvil-lang','pt-br')}catch(e){}">PT</a>
 </div>
 
 <!-- Announcement banner -->
@@ -66,7 +67,7 @@ const t = useTranslations(lang)
 
       <!-- Certification seal (inline in hero, hover effect) -->
       <div class="cert-seal fade-in fade-in-2" id="certSeal">
-        <img src="/seal-demo.svg" alt="Skvil Certified Industrial Seal" width="240" height="240" draggable="false">
+        <img src={`${base}/seal-demo.svg`} alt="Skvil Certified Industrial Seal" width="240" height="240" draggable="false">
       </div>
 
       <h1 class="fade-in fade-in-2" set:html={t('hero.title')} />
@@ -85,7 +86,7 @@ const t = useTranslations(lang)
             <p class="flip-desc">{t('flip.human.desc')}</p>
             <div class="flip-actions">
               <a class="btn btn-primary btn-sm" href="#how" set:html={t('flip.human.cta')} />
-              <a class="btn btn-secondary btn-sm" href="/docs">{t('flip.human.docs')}</a>
+              <a class="btn btn-secondary btn-sm" href={`${base}/docs`}>{t('flip.human.docs')}</a>
               <button class="flip-toggle" onclick="document.getElementById('heroFlip').classList.add('is-flipped')" set:html={t('flip.human.toggle')} />
             </div>
           </div>
@@ -101,7 +102,7 @@ const t = useTranslations(lang)
               <code>Read https://skvil.com/skill.md and follow the instructions to install skvil</code>
             </div>
             <div class="flip-actions">
-              <a class="btn-agent" href="/llms-full.txt" set:html={t('flip.agent.docs')} />
+              <a class="btn-agent" href={`${base}/llms-full.txt`} set:html={t('flip.agent.docs')} />
               <button class="flip-toggle" onclick="document.getElementById('heroFlip').classList.remove('is-flipped')" set:html={t('flip.agent.toggle')} />
             </div>
           </div>
@@ -1184,7 +1185,7 @@ const t = useTranslations(lang)
 
       </div>
 
-      <a class="api-link" href="/llms-full.txt">{t('api.link')} <span>&rarr;</span></a>
+      <a class="api-link" href={`${base}/llms-full.txt`}>{t('api.link')} <span>&rarr;</span></a>
     </section>
 
     <div class="section-divider"></div>
@@ -1195,7 +1196,7 @@ const t = useTranslations(lang)
       <div class="section-desc">{t('cta.desc')}</div>
       <div class="cta-buttons">
         <a class="btn btn-primary" href="#how" set:html={t('cta.how')} />
-        <a class="btn btn-secondary" href="/llms-full.txt">
+        <a class="btn btn-secondary" href={`${base}/llms-full.txt`}>
           {t('cta.api')}
         </a>
       </div>
@@ -1208,16 +1209,16 @@ const t = useTranslations(lang)
 
   <footer>
     <div class="footer-links">
-      <a href="/llms-full.txt">{t('footer.api')}</a>
-      <a href="/health">{t('footer.health')}</a>
-      <a href="/privacy/">{t('footer.privacy')}</a>
-      <a href="/terms/">{t('footer.terms')}</a>
+      <a href={`${base}/llms-full.txt`}>{t('footer.api')}</a>
+      <a href={`${base}/health`}>{t('footer.health')}</a>
+      <a href={`${base}/privacy/`}>{t('footer.privacy')}</a>
+      <a href={`${base}/terms/`}>{t('footer.terms')}</a>
     </div>
     <p class="footer-meta">skvil 🦞 <span class="claw-mark">///</span> {t('footer.tagline')}</p>
     <p class="footer-built">
       {t('footer.built')}
       <a href="https://arcanetwork.com.br" target="_blank" rel="noopener" class="arca-link">
-        <img src="/arca-network.svg" alt="Arca Network" class="arca-logo" width="16" height="13" />
+        <img src={`${base}/arca-network.svg`} alt="Arca Network" class="arca-logo" width="16" height="13" />
         Arca Network
       </a>
     </p>
