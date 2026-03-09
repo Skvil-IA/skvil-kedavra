@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 ---
 
 <BaseLayout
@@ -12,8 +13,8 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 
   <div class="doc-page">
     <nav>
-      <a class="nav-logo" href="/">skvil</a>
-      <a class="nav-back" href="/">
+      <a class="nav-logo" href={`${base}/`}>skvil</a>
+      <a class="nav-back" href={`${base}/`}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         Back
       </a>
@@ -89,10 +90,10 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 
     <footer class="doc-footer">
       <div class="footer-links">
-        <a href="/">Home</a>
+        <a href={`${base}/`}>Home</a>
         <a href="https://github.com/Skvil-IA/skvil-kedavra">GitHub</a>
-        <a href="/terms/" class="active">Terms</a>
-        <a href="/privacy/">Privacy</a>
+        <a href={`${base}/terms/`} class="active">Terms</a>
+        <a href={`${base}/privacy/`}>Privacy</a>
       </div>
       <p class="footer-meta">skvil <span class="claw-mark">///</span> security layer for AI agent ecosystems <span class="claw-mark">·</span> by <a href="https://arcanetwork.com.br" target="_blank" rel="noopener">Arca Network</a></p>
     </footer>
