@@ -1,6 +1,7 @@
 > **This project has been discontinued.** The code is available as-is for reference purposes. No further updates, bug fixes, or feature development will be made.
 
 # skvil-kedavra
+DEMO FRONT -> https://skvil-ia.github.io/skvil-kedavra/pt-br/
 
 Security scanner for AI agent skills. Detects suspicious patterns, verifies integrity hashes, and tracks community reputation — before and after you install.
 
