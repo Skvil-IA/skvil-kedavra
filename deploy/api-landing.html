@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>skvil-kedavra api — coming soon</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Skvil security reputation API — coming soon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Variables ── */
+    :root {
+      --bg: #09090b;
+      --surface: #111113;
+      --border: #27272a;
+      --text: #fafafa;
+      --text-muted: #71717a;
+      --text-dim: #52525b;
+      --accent: #22c55e;
+      --accent-glow: #22c55e30;
+      --warn: #eab308;
+      --danger: #ef4444;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Animations ── */
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes letterReveal {
+      0%   { opacity: 0; transform: translateY(8px); filter: blur(4px); color: var(--accent); text-shadow: 0 0 20px var(--accent); }
+      50%  { color: var(--accent); text-shadow: 0 0 12px var(--accent); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0); color: var(--text-dim); text-shadow: none; }
+    }
+    @keyframes cursorBlink { 50% { opacity: 0; } }
+    @keyframes ringPulse {
+      0%   { transform: translateX(-50%) scale(0.8); opacity: 0.3; }
+      100% { transform: translateX(-50%) scale(1.8); opacity: 0; }
+    }
+    @keyframes breathe {
+      0%, 100% { opacity: 0.25; transform: translate(-50%, -50%) scale(1); }
+      50%       { opacity: 0.4;  transform: translate(-50%, -50%) scale(1.05); }
+    }
+    @keyframes particleFloat {
+      0%   { transform: translateY(100vh); opacity: 0; }
+      10%  { opacity: 0.5; }
+      90%  { opacity: 0.2; }
+      100% { transform: translateY(-20px); opacity: 0; }
+    }
+    @keyframes rainDrop {
+      0%   { transform: translateY(-20px); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translateY(105vh); opacity: 0; }
+    }
+    @keyframes chaosFloat {
+      0%   { transform: translate(0,0) rotate(0deg); }
+      25%  { transform: translate(var(--cx), var(--cy)) rotate(90deg); }
+      50%  { transform: translate(calc(var(--cx)*-1), var(--cy)) rotate(180deg); }
+      75%  { transform: translate(var(--cx), calc(var(--cy)*-1)) rotate(270deg); }
+      100% { transform: translate(0,0) rotate(360deg); }
+    }
+    @keyframes chaosGrid {
+      0%   { transform: rotate(0deg) scale(1); }
+      25%  { transform: rotate(90deg) scale(1.5); }
+      50%  { transform: rotate(180deg) scale(2); }
+      75%  { transform: rotate(270deg) scale(1.5); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    /* ── Background layers ── */
+    .m-grid {
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(39,39,42,0.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(39,39,42,0.3) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 400px 400px at 50% 50%, black 0%, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse 400px 400px at 50% 50%, black 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .m-glow {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
+      opacity: 0.3; pointer-events: none;
+      animation: breathe 4s ease-in-out infinite;
+    }
+    .m-ring {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 200px; height: 200px; border-radius: 50%;
+      border: 1px solid var(--accent-glow);
+      pointer-events: none; animation: ringPulse 4s ease-out infinite;
+    }
+    .m-ring:nth-child(2) { animation-delay: 1.3s; }
+    .m-ring:nth-child(3) { animation-delay: 2.6s; }
+
+    /* ── Particles ── */
+    .particles-full {
+      position: fixed; inset: 0;
+      pointer-events: none; overflow: hidden;
+    }
+    .particles-full .particle {
+      position: absolute; bottom: -10px;
+      width: 2px; height: 2px;
+      background: var(--accent); border-radius: 50%;
+      animation: particleFloat linear infinite;
+      opacity: 0;
+    }
+    .particles-full .particle.claw::after {
+      content: '⚔'; position: absolute;
+      font-size: 10px; color: var(--accent);
+      opacity: 0.4; top: 0; left: 0;
+      width: 16px; height: 16px;
+    }
+
+    /* ── Center content ── */
+    .maintenance-center {
+      position: relative; z-index: 1; text-align: center;
+    }
+    .maintenance-center::after {
+      content: '↑↑↓↓←→←→BA • livks';
+      position: absolute; bottom: -60px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 8px; color: #0a0a0c;
+      pointer-events: none; user-select: text; letter-spacing: 2px;
+    }
+
+    /* ── Logo ── */
+    .m-logo {
+      font-size: 80px; font-weight: 700;
+      letter-spacing: -3px; line-height: 1;
+      margin-bottom: 8px;
+      opacity: 0; animation: revealUp 0.8s ease 0.2s forwards;
+      background: linear-gradient(180deg, var(--text) 30%, var(--text-muted) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .m-api-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px; font-weight: 600;
+      letter-spacing: 2px;
+      -webkit-text-fill-color: var(--accent);
+      color: var(--accent);
+      opacity: 0.8;
+      display: block;
+      margin-bottom: 28px;
+      margin-top: -4px;
+      animation: revealUp 0.8s ease 0.5s both;
+    }
+
+    /* ── Tagline ── */
+    .m-tagline {
+      font-size: 14px; color: var(--text-dim);
+      letter-spacing: 4px; text-transform: uppercase;
+      font-weight: 500; margin-bottom: 48px; height: 20px;
+    }
+    .m-tagline .letter {
+      display: inline-block; opacity: 0;
+      animation: letterReveal 0.6s ease forwards;
+      color: var(--text-dim);
+    }
+
+    /* ── Status bar ── */
+    .m-status {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: var(--text-muted); opacity: 0;
+      animation: revealUp 0.8s ease 2s forwards;
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 100px; padding: 8px 20px;
+      min-width: 340px; justify-content: center;
+      cursor: pointer; transition: border-color 0.3s ease;
+    }
+    .m-status:hover { border-color: var(--text-dim); }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 8px var(--accent);
+      flex-shrink: 0; transition: background 0.3s, box-shadow 0.3s;
+    }
+    .status-dot.error { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+    .status-dot.warn  { background: var(--warn);   box-shadow: 0 0 8px var(--warn); }
+    .status-text { min-width: 280px; text-align: left; }
+    .status-cursor {
+      display: inline-block; width: 6px; height: 13px;
+      background: var(--text-muted); vertical-align: text-bottom;
+      margin-left: 1px; animation: cursorBlink 0.8s step-end infinite;
+    }
+
+    /* ── Docs hint ── */
+    .m-docs-hint {
+      margin-top: 32px; opacity: 0;
+      animation: revealUp 0.8s ease 3.5s forwards;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; color: var(--text-dim);
+    }
+    .m-docs-hint a {
+      color: var(--accent); text-decoration: none;
+      opacity: 0.7; transition: opacity 0.2s;
+    }
+    .m-docs-hint a:hover { opacity: 1; }
+
+    /* ── Easter egg terminal ── */
+    .egg-terminal {
+      display: none; position: fixed; z-index: 10;
+      width: 480px; min-width: 320px; min-height: 200px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 25px 60px -12px rgba(0,0,0,0.8), 0 0 80px -20px var(--accent-glow);
+      opacity: 0; transition: opacity 0.3s ease; resize: both;
+    }
+    .egg-terminal.open { display: flex; flex-direction: column; opacity: 1; }
+    .egg-header {
+      display: flex; align-items: center; padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(17,17,19,0.8);
+      cursor: grab; user-select: none; flex-shrink: 0;
+    }
+    .egg-header:active { cursor: grabbing; }
+    .egg-header-dots { display: flex; gap: 6px; }
+    .egg-header-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .egg-header-dots span:nth-child(1) { background: #ef4444; }
+    .egg-header-dots span:nth-child(2) { background: #eab308; }
+    .egg-header-dots span:nth-child(3) { background: #22c55e; }
+    .egg-header-title {
+      flex: 1; text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: var(--text-dim); margin-right: 38px;
+    }
+    .egg-body {
+      padding: 16px; font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; line-height: 1.8; flex: 1; overflow-y: auto;
+    }
+    .egg-body::-webkit-scrollbar { width: 4px; }
+    .egg-body::-webkit-scrollbar-track { background: transparent; }
+    .egg-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .egg-line { color: var(--text-muted); }
+    .egg-line .accent { color: var(--accent); }
+    .egg-line .warn   { color: var(--warn); }
+    .egg-line .danger { color: var(--danger); }
+    .egg-line .dim    { color: var(--text-dim); }
+    .egg-input-row {
+      display: flex; align-items: center; gap: 6px;
+      padding: 0 16px 14px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    }
+    .egg-prompt { color: var(--accent); flex-shrink: 0; }
+    .egg-input {
+      background: none; border: none; outline: none;
+      color: var(--text); font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; flex: 1; caret-color: var(--accent);
+    }
+    .egg-close {
+      position: absolute; top: 8px; right: 12px;
+      background: none; border: none; color: var(--text-dim);
+      font-size: 16px; cursor: pointer; padding: 4px; line-height: 1;
+      transition: color 0.2s;
+    }
+    .egg-close:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="m-grid"></div>
+  <div class="m-glow"></div>
+  <div class="m-ring"></div>
+  <div class="m-ring"></div>
+  <div class="m-ring"></div>
+  <div class="particles-full" id="particles"></div>
+
+  <div class="maintenance-center">
+    <div class="m-logo">skvil-kedavra</div>
+    <div class="m-api-tag">api.skvil.com</div>
+    <div class="m-tagline" id="tagline"></div>
+    <div class="m-status" id="statusBar" title="click me">
+      <span class="status-dot" id="statusDot"></span>
+      <span class="status-text" id="statusText"><span class="status-cursor"></span></span>
+    </div>
+    <div class="m-docs-hint">
+      docs at <a href="https://skvil.com/API.md" target="_blank">skvil.com/API.md</a>
+      &nbsp;·&nbsp;
+      <a href="https://skvil.com" target="_blank">skvil.com</a>
+    </div>
+  </div>
+
+  <!-- Easter egg terminal -->
+  <div class="egg-terminal" id="eggTerminal">
+    <div class="egg-header">
+      <div class="egg-header-dots"><span></span><span></span><span></span></div>
+      <div class="egg-header-title">api@skvil.com</div>
+    </div>
+    <button class="egg-close" id="eggClose">&times;</button>
+    <div class="egg-body" id="eggBody">
+      <div class="egg-line"><span class="accent">skvil-kedavra api</span> <span class="dim">terminal v0.1</span></div>
+      <div class="egg-line"><span class="dim">type</span> <span class="accent">help</span> <span class="dim">for commands</span></div>
+      <div class="egg-line">&nbsp;</div>
+    </div>
+    <div class="egg-input-row">
+      <span class="egg-prompt">$</span>
+      <input class="egg-input" id="eggInput" type="text" spellcheck="false" autocomplete="off" autofocus>
+    </div>
+  </div>
+
+  <script>
+    /* ── Grid follows mouse ── */
+    (function() {
+      var grid = document.querySelector('.m-grid');
+      if (!grid) return;
+      document.addEventListener('mousemove', function(e) {
+        var x = ((e.clientX / window.innerWidth) * 100).toFixed(1);
+        var y = ((e.clientY / window.innerHeight) * 100).toFixed(1);
+        var mask = 'radial-gradient(ellipse 400px 400px at ' + x + '% ' + y + '%, black 0%, transparent 70%)';
+        grid.style.maskImage = mask;
+        grid.style.webkitMaskImage = mask;
+      });
+    })();
+
+    /* ── Particles ── */
+    (function() {
+      var c = document.getElementById('particles');
+      if (!c) return;
+      for (var i = 0; i < 20; i++) {
+        var p = document.createElement('div');
+        p.className = Math.random() < 0.25 ? 'particle claw' : 'particle';
+        p.style.left = (Math.random() * 100) + '%';
+        p.style.animationDuration = (5 + Math.random() * 7) + 's';
+        p.style.animationDelay = (Math.random() * 10) + 's';
+        c.appendChild(p);
+      }
+    })();
+
+    /* ── Tagline: letter-by-letter "coming soon" ── */
+    (function() {
+      var tag = document.getElementById('tagline');
+      var word = 'coming soon';
+      var baseDelay = 800;
+      for (var i = 0; i < word.length; i++) {
+        var span = document.createElement('span');
+        span.className = 'letter';
+        span.textContent = word[i];
+        span.style.animationDelay = (baseDelay + i * 120) + 'ms';
+        tag.appendChild(span);
+      }
+    })();
+
+    /* ── Status typewriter ── */
+    (function() {
+      var el = document.getElementById('statusText');
+      var dot = document.getElementById('statusDot');
+      var charSpeed = 35;
+      var cursorHtml = '<span class="status-cursor"></span>';
+
+      var sequence = [
+        { text: 'bootstrapping api...', type: 'ok', pause: 2000 },
+        { text: 'connecting to database...', type: 'ok', pause: 1800 },
+        { text: 'ERROR: database on vacation', type: 'error', pause: 2500 },
+        { text: 'bribing the database...', type: 'warn', pause: 1500 },
+        { text: '200 OK  (it worked)', type: 'ok', pause: 2000 },
+        { text: 'warming up EMA engine...', type: 'ok', pause: 1800 },
+        { text: 'calibrating reputation scores...', type: 'ok', pause: 1800 },
+        { text: 'ERROR: impostor syndrome detected', type: 'error', pause: 2500 },
+        { text: 'applying rate limits...', type: 'ok', pause: 1500 },
+        { text: 'applying more rate limits...', type: 'warn', pause: 1500 },
+        { text: '429 Too Many Rate Limits', type: 'error', pause: 2500 },
+        { text: 'scanning for threats...', type: 'ok', pause: 1800 },
+        { text: 'ERROR: threat is the developer', type: 'error', pause: 2500 },
+        { text: 'dockerizing everything...', type: 'ok', pause: 1800 },
+        { text: 'it works on my machine\u2122', type: 'warn', pause: 2500 },
+        { text: 'shipping the machine...', type: 'ok', pause: 2000 },
+        { text: 'asking AI for help...', type: 'ok', pause: 1800 },
+        { text: 'AI: "have you tried GraphQL?"', type: 'warn', pause: 2800 },
+        { text: 'running smoke tests...', type: 'ok', pause: 1800 },
+        { text: 'smoke detected', type: 'warn', pause: 2000 },
+        { text: 'deploying to production...', type: 'ok', pause: 1800 },
+        { text: 'ERROR: production is just staging', type: 'error', pause: 2500 },
+        { text: 'rethinking life choices...', type: 'error', pause: 2000 },
+        { text: 'almost ready...', type: 'ok', pause: 1500 },
+        { text: 'almost there...', type: 'ok', pause: 1200 },
+        { text: 'coming soon\u2122', type: 'ok', pause: 3000 },
+        { text: 'still coming soon...', type: 'warn', pause: 2500 },
+        { text: 'sudo make it launch', type: 'warn', pause: 2000 },
+        { text: 'permission denied', type: 'error', pause: 1800 },
+        { text: 'sudo sudo make it launch', type: 'warn', pause: 2000 },
+      ];
+
+      var idx = 0;
+
+      function typeText(text, cb) {
+        var i = 0;
+        el.innerHTML = cursorHtml;
+        function typeChar() {
+          if (i < text.length) {
+            el.innerHTML = text.substring(0, i + 1) + cursorHtml;
+            i++;
+            setTimeout(typeChar, charSpeed + Math.random() * 25);
+          } else { if (cb) cb(); }
+        }
+        typeChar();
+      }
+
+      function eraseText(cb) {
+        var text = el.textContent || '';
+        var i = text.length;
+        function eraseChar() {
+          if (i > 0) {
+            i--;
+            el.innerHTML = text.substring(0, i) + cursorHtml;
+            setTimeout(eraseChar, 18);
+          } else {
+            el.innerHTML = cursorHtml;
+            if (cb) cb();
+          }
+        }
+        eraseChar();
+      }
+
+      function runNext() {
+        var item = sequence[idx % sequence.length];
+        dot.className = 'status-dot ' + (item.type === 'ok' ? '' : item.type);
+        typeText(item.text, function() {
+          setTimeout(function() {
+            eraseText(function() { idx++; setTimeout(runNext, 300); });
+          }, item.pause);
+        });
+      }
+
+      setTimeout(runNext, 3200);
+
+      window._skvil-kedavraPauseTyping = false;
+      var origRunNext = runNext;
+      runNext = function() {
+        if (window._skvil-kedavraPauseTyping) { setTimeout(runNext, 500); return; }
+        origRunNext();
+      };
+    })();
+
+    /* ── Easter egg terminal ── */
+    (function() {
+      var bar = document.getElementById('statusBar');
+      var terminal = document.getElementById('eggTerminal');
+      var body = document.getElementById('eggBody');
+      var input = document.getElementById('eggInput');
+      var closeBtn = document.getElementById('eggClose');
+      var logo = document.querySelector('.m-logo');
+      var glow = document.querySelector('.m-glow');
+      var isOpen = false;
+
+      var commands = {
+        help: function() {
+          return [
+            { text: '<span class="accent">available commands:</span>' },
+            { text: '  <span class="accent">help</span>        <span class="dim">show this message</span>' },
+            { text: '  <span class="accent">health</span>      <span class="dim">check api status</span>' },
+            { text: '  <span class="accent">docs</span>        <span class="dim">api documentation</span>' },
+            { text: '  <span class="accent">whoami</span>      <span class="dim">identify yourself</span>' },
+            { text: '  <span class="accent">scan</span>        <span class="dim">run a quick scan</span>' },
+            { text: '  <span class="accent">curl</span>        <span class="dim">try the api</span>' },
+            { text: '  <span class="accent">coffee</span>      <span class="dim">brew some coffee</span>' },
+            { text: '  <span class="accent">hack</span>        <span class="dim">???</span>' },
+            { text: '  <span class="accent">42</span>          <span class="dim">the answer</span>' },
+            { text: '  <span class="accent">clear</span>       <span class="dim">clear terminal</span>' },
+            { text: '  <span class="accent">exit</span>        <span class="dim">close terminal</span>' },
+          ];
+        },
+        health: function() {
+          return [
+            { text: '<span class="dim">GET /health</span>' },
+            { text: '<span class="accent">{</span>' },
+            { text: '  <span class="dim">"status":</span> <span class="accent">"coming soon"</span><span class="dim">,</span>' },
+            { text: '  <span class="dim">"database":</span> <span class="warn">"on vacation"</span><span class="dim">,</span>' },
+            { text: '  <span class="dim">"eta":</span> <span class="accent">"soon™"</span>' },
+            { text: '<span class="accent">}</span>' },
+          ];
+        },
+        docs: function() {
+          window.open('https://skvil.com/API.md', '_blank');
+          return [
+            { text: '<span class="dim">opening</span> <span class="accent">skvil.com/API.md</span>' },
+            { text: '<span class="dim">full endpoint reference, schemas, examples</span>' },
+          ];
+        },
+        whoami: function() {
+          return [
+            { text: '<span class="accent">visitor</span> @ <span class="dim">api.skvil.com</span>' },
+            { text: '<span class="dim">curiosity level:</span> <span class="warn">suspicious</span>' },
+            { text: '<span class="dim">threat level:</span> <span class="accent">harmless (probably)</span>' },
+          ];
+        },
+        scan: function() {
+          return [
+            { text: '<span class="dim">scanning visitor...</span>' },
+            { text: '<span class="accent">SAFE</span>   <span class="dim">browser \u2014 no reverse shells detected</span>' },
+            { text: '<span class="warn">CAUTION</span> <span class="dim">cookies \u2014 47 trackers found</span>' },
+            { text: '<span class="danger">DANGER</span>  <span class="dim">open tabs \u2014 128 found, RAM critical</span>' },
+            { text: '<span class="dim">score:</span> <span class="warn">54</span> <span class="dim">\u2014 close some tabs</span>' },
+          ];
+        },
+        curl: function() {
+          return [
+            { text: '<span class="dim">curl https://api.skvil.com/health</span>' },
+            { text: '<span class="warn">curl: (7) Failed to connect</span>' },
+            { text: '<span class="dim">...because we\'re coming soon.</span>' },
+            { text: '<span class="dim">try again later \u2014 or check</span> <span class="accent">skvil.com/API.md</span>' },
+          ];
+        },
+        coffee: function() {
+          return [
+            { text: '<span class="dim">brewing...</span>' },
+            { text: '<span class="danger">ERROR</span>: <span class="dim">coffee.service not found</span>' },
+            { text: '<span class="dim">suggestion:</span> <span class="accent">sudo apt install coffee</span>' },
+            { text: '<span class="danger">E:</span> <span class="dim">unable to locate package coffee</span>' },
+            { text: '<span class="warn">falling back to energy drinks</span>' },
+          ];
+        },
+        hack: function() {
+          document.body.style.transition = 'filter 0.3s';
+          document.body.style.filter = 'hue-rotate(90deg) brightness(1.2)';
+          setTimeout(function() { document.body.style.filter = 'hue-rotate(180deg) invert(1)'; }, 500);
+          setTimeout(function() { document.body.style.filter = ''; }, 1500);
+          return [
+            { text: '<span class="danger">ACCESS DENIED</span>' },
+            { text: '<span class="danger">NICE TRY</span>' },
+            { text: '<span class="dim">incident reported to /dev/null</span>' },
+          ];
+        },
+        '42': function() {
+          return [
+            { text: '<span class="accent">42</span>' },
+            { text: '<span class="dim">the answer to life, the universe,</span>' },
+            { text: '<span class="dim">and why your API isn\'t deployed yet.</span>' },
+            { text: '&nbsp;' },
+            { text: '<span class="dim">sometimes the answer is to read the docs.</span>' },
+          ];
+        },
+        clear: function() { body.innerHTML = ''; return []; },
+        exit:  function() { closeTerminal(); return []; },
+      };
+
+      function addLines(lines) {
+        lines.forEach(function(line, i) {
+          setTimeout(function() {
+            var div = document.createElement('div');
+            div.className = 'egg-line';
+            div.innerHTML = line.text;
+            body.appendChild(div);
+            body.scrollTop = body.scrollHeight;
+          }, i * 80);
+        });
+      }
+
+      function escapeHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function processCommand(cmd) {
+        var trimmed = cmd.trim().toLowerCase();
+        var echo = document.createElement('div');
+        echo.className = 'egg-line';
+        echo.innerHTML = '<span class="accent">$</span> ' + escapeHtml(cmd);
+        body.appendChild(echo);
+        var handler = commands[trimmed];
+        if (!handler) {
+          addLines([
+            { text: '<span class="dim">command not found:</span> ' + escapeHtml(cmd) },
+            { text: '<span class="dim">try</span> <span class="accent">help</span>' },
+          ]);
+        } else {
+          var result = handler();
+          if (result.length > 0) addLines(result);
+        }
+        setTimeout(function() {
+          var blank = document.createElement('div');
+          blank.className = 'egg-line';
+          blank.innerHTML = '&nbsp;';
+          body.appendChild(blank);
+          body.scrollTop = body.scrollHeight;
+        }, (handler ? handler().length : 2) * 80 + 100);
+      }
+
+      function openTerminal() {
+        if (isOpen) return;
+        isOpen = true;
+        window._skvil-kedavraPauseTyping = true;
+        var w = 480;
+        var left = Math.max(16, (window.innerWidth - w) / 2);
+        var top  = Math.max(16, window.innerHeight - 380);
+        terminal.style.left   = left + 'px';
+        terminal.style.top    = top + 'px';
+        terminal.style.width  = w + 'px';
+        terminal.style.height = '340px';
+        terminal.classList.add('open');
+        setTimeout(function() { input.focus(); }, 100);
+      }
+
+      function closeTerminal() {
+        isOpen = false;
+        window._skvil-kedavraPauseTyping = false;
+        terminal.classList.remove('open');
+      }
+
+      bar.addEventListener('click', openTerminal);
+      closeBtn.addEventListener('click', closeTerminal);
+
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && input.value.trim()) {
+          processCommand(input.value);
+          input.value = '';
+        }
+        if (e.key === 'Escape') closeTerminal();
+      });
+
+      terminal.addEventListener('click', function(e) {
+        if (e.target !== closeBtn && !e.target.closest('.egg-close')) input.focus();
+      });
+
+      /* Drag */
+      var header = terminal.querySelector('.egg-header');
+      var isDragging = false, dragOffX = 0, dragOffY = 0;
+      header.addEventListener('mousedown', function(e) {
+        if (e.target.closest('.egg-close')) return;
+        isDragging = true;
+        dragOffX = e.clientX - terminal.getBoundingClientRect().left;
+        dragOffY = e.clientY - terminal.getBoundingClientRect().top;
+        e.preventDefault();
+      });
+      document.addEventListener('mousemove', function(e) {
+        if (!isDragging) return;
+        terminal.style.left = Math.max(0, Math.min(e.clientX - dragOffX, window.innerWidth - 100)) + 'px';
+        terminal.style.top  = Math.max(0, Math.min(e.clientY - dragOffY, window.innerHeight - 50)) + 'px';
+      });
+      document.addEventListener('mouseup', function() { isDragging = false; });
+    })();
+
+    /* ── Konami Code ── */
+    (function() {
+      var seq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+      var pos = 0, active = false;
+      document.addEventListener('keydown', function(e) {
+        if (active) return;
+        if (e.key === seq[pos] || e.key.toLowerCase() === seq[pos]) {
+          pos++;
+          if (pos === seq.length) { pos = 0; triggerKonami(); }
+        } else { pos = 0; }
+      });
+      function triggerKonami() {
+        active = true;
+        var logo = document.querySelector('.m-logo');
+        var glow = document.querySelector('.m-glow');
+        var grid = document.querySelector('.m-grid');
+        var rings = document.querySelectorAll('.m-ring');
+        var floaters = [logo, document.querySelector('.m-api-tag'), document.getElementById('statusBar')];
+        floaters.forEach(function(el) {
+          if (!el) return;
+          el.style.setProperty('--cx', ((Math.random()-.5)*300)+'px');
+          el.style.setProperty('--cy', ((Math.random()-.5)*200)+'px');
+          el.style.animation = 'chaosFloat 2s ease-in-out infinite';
+          el.style.zIndex = '20';
+        });
+        if (grid)  { grid.style.animation = 'chaosGrid 3s linear infinite'; grid.style.opacity = '0.8'; }
+        if (glow)  { glow.style.width = '1200px'; glow.style.height = '1200px'; glow.style.opacity = '0.7'; }
+        rings.forEach(function(r) { r.style.transform = 'translate(-50%,-50%) scale('+(2+Math.random()*4)+')'; r.style.borderColor = 'var(--accent)'; r.style.opacity = '0.5'; });
+        setTimeout(function() {
+          active = false;
+          floaters.forEach(function(el) { if (!el) return; el.style.animation = ''; el.style.zIndex = ''; });
+          if (grid)  { grid.style.animation  = ''; grid.style.opacity  = ''; }
+          if (glow)  { glow.style.width = ''; glow.style.height = ''; glow.style.opacity = ''; }
+          rings.forEach(function(r) { r.style.transform = ''; r.style.borderColor = ''; r.style.opacity = ''; });
+        }, 8000);
+      }
+    })();
+  </script>
+</body>
+</html>

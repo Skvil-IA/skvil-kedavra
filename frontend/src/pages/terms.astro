@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Terms of Service — Skvil"
+  description="Skvil Terms of Service — conditions for using the Skvil security scanner and API."
+  canonical="https://skvil.com/terms/"
+>
+  <div class="grid-bg"></div>
+  <div class="glow-top-sm"></div>
+
+  <div class="doc-page">
+    <nav>
+      <a class="nav-logo" href="/">skvil</a>
+      <a class="nav-back" href="/">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back
+      </a>
+    </nav>
+
+    <div class="doc-header">
+      <div class="doc-label">Legal</div>
+      <h1 class="doc-title">Terms of Service</h1>
+      <p class="doc-meta">Last updated: 2026-02-24</p>
+    </div>
+
+    <div class="doc-section">
+      <p>Skvil is a product by <strong>Arca Network</strong> (CNPJ 61.973.670/0001-89). By using Skvil (the website at <strong>skvil.com</strong>, the scanner scripts, or the API), you agree to these terms. If you disagree, please do not use the service.</p>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">01</span> What Skvil Is</h2>
+      <p>Skvil is a security scanner for AI agent skills. It analyzes skill packages for suspicious patterns, computes integrity hashes, and maintains a community reputation database.</p>
+      <p>Skvil provides <strong>informational results only</strong>. A score of "safe" is not a guarantee of safety — it reflects the analysis at the time of scan. Always exercise independent judgment before installing any software.</p>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">02</span> Acceptable Use</h2>
+      <p>You may use Skvil to scan, verify, and report on AI agent skills for legitimate security purposes. You may not:</p>
+      <ul>
+        <li>Abuse the API (automated bulk requests beyond your rate limit tier)</li>
+        <li>Submit false or fabricated scan data to manipulate reputation scores</li>
+        <li>Attempt to access other users' data or the admin interface without authorization</li>
+        <li>Use Skvil to harass, defame, or unfairly damage the reputation of skill authors</li>
+        <li>Reverse engineer the service to build a competing reputation database using our data</li>
+      </ul>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">03</span> API Keys &amp; Rate Limits</h2>
+      <p>API keys are issued per user and must not be shared. Each key has a daily rate limit depending on tier (free: 50 requests/day, premium: 500/day, platform: 10,000/day).</p>
+      <p>We reserve the right to revoke API keys that violate these terms or are used to abuse the service.</p>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">04</span> Scan Data</h2>
+      <p>When you submit a scan via the API, the following data is stored:</p>
+      <ul>
+        <li>The composite SHA-256 hash of the scanned skill</li>
+        <li>Per-file hashes and file count</li>
+        <li>The scan score, risk level, and findings categories</li>
+        <li>A timestamp and the API key identifier (hashed)</li>
+      </ul>
+      <p>We do not store the actual source code of scanned skills. Submitted data becomes part of the community reputation database and may be used to improve detection patterns.</p>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">05</span> No Warranty</h2>
+      <div class="highlight-box">
+        <p>Skvil is provided <strong>"as is"</strong> without any warranty, express or implied. We do not guarantee that the scanner will detect all malicious content, that reputation scores are accurate, or that the service will be available without interruption.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">06</span> Limitation of Liability</h2>
+      <p>To the maximum extent permitted by law, Skvil and Arca Network are not liable for any damages arising from your use of (or inability to use) the service, including damages from installing a skill that Skvil rated as safe.</p>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">07</span> Changes</h2>
+      <p>We may update these terms at any time. Continued use of the service after changes are posted constitutes acceptance of the new terms. Material changes will be announced on the <a href="https://github.com/Skvil-IA/skvil-kedavra">GitHub repository</a>.</p>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">08</span> Contact</h2>
+      <p>Questions about these terms: <a href="mailto:security@skvil.com">security@skvil.com</a></p>
+    </div>
+
+    <footer class="doc-footer">
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="https://github.com/Skvil-IA/skvil-kedavra">GitHub</a>
+        <a href="/terms/" class="active">Terms</a>
+        <a href="/privacy/">Privacy</a>
+      </div>
+      <p class="footer-meta">skvil <span class="claw-mark">///</span> security layer for AI agent ecosystems <span class="claw-mark">·</span> by <a href="https://arcanetwork.com.br" target="_blank" rel="noopener">Arca Network</a></p>
+    </footer>
+  </div>
+</BaseLayout>

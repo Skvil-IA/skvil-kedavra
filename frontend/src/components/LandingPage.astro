@@ -1,0 +1,2290 @@
+---
+import { useTranslations } from '../i18n/utils'
+import type { Lang } from '../i18n/ui'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = useTranslations(lang)
+---
+
+<!-- Language switcher (fixed, below banner) -->
+<div class="lang-switch">
+  <a href="/" class:list={[{ active: lang === 'en' }]} onclick="try{localStorage.setItem('skvil-lang','en')}catch(e){}">EN</a>
+  <span class="lang-sep">|</span>
+  <a href="/pt-br/" class:list={[{ active: lang === 'pt-br' }]} onclick="try{localStorage.setItem('skvil-lang','pt-br')}catch(e){}">PT</a>
+</div>
+
+<!-- Announcement banner -->
+<div class="banner">
+  <div class="banner-track">
+    <div class="banner-content">
+      <span class="banner-item" set:html={t('banner.launched')} />
+      <span class="banner-sep">&middot;</span>
+      <span class="banner-item" set:html={t('banner.premium')} />
+      <span class="banner-sep">&middot;</span>
+      <span class="banner-item" set:html={t('banner.layer')} />
+      <span class="banner-sep">&middot;</span>
+      <span class="banner-item" set:html={t('banner.deps')} />
+      <span class="banner-sep">&middot;</span>
+      <span class="banner-item" set:html={t('banner.chain')} />
+      <span class="banner-sep">&middot;</span>
+    </div>
+    <div class="banner-content">
+      <span class="banner-item" set:html={t('banner.launched')} />
+      <span class="banner-sep">&middot;</span>
+      <span class="banner-item" set:html={t('banner.premium')} />
+      <span class="banner-sep">&middot;</span>
+      <span class="banner-item" set:html={t('banner.layer')} />
+      <span class="banner-sep">&middot;</span>
+      <span class="banner-item" set:html={t('banner.deps')} />
+      <span class="banner-sep">&middot;</span>
+      <span class="banner-item" set:html={t('banner.chain')} />
+      <span class="banner-sep">&middot;</span>
+    </div>
+  </div>
+</div>
+
+<!-- Background effects -->
+<div class="grid-bg"></div>
+<div class="glow-top"></div>
+<div class="pulse-ring"></div>
+<div class="pulse-ring"></div>
+<div class="pulse-ring"></div>
+<div class="particles" id="particles"></div>
+
+<div class="page">
+  <div class="content">
+
+    <!-- ── Hero ── -->
+    <div class="hero">
+      <div class="badge fade-in fade-in-1">
+        <span class="badge-bracket">[</span><span class="badge-text">{t('hero.badge')}</span><span class="badge-bracket">]</span><span class="badge-cursor"></span>
+      </div>
+
+      <!-- Certification seal (inline in hero, hover effect) -->
+      <div class="cert-seal fade-in fade-in-2" id="certSeal">
+        <img src="/seal-demo.svg" alt="Skvil Certified Industrial Seal" width="240" height="240" draggable="false">
+      </div>
+
+      <h1 class="fade-in fade-in-2" set:html={t('hero.title')} />
+      <p class="subtitle fade-in fade-in-3" set:html={t('hero.subtitle')} />
+
+      <!-- Hero flip card: human ↔ agent -->
+      <div class="hero-flip-wrapper fade-in fade-in-4">
+        <div class="hero-flip" id="heroFlip">
+
+          <!-- Human side -->
+          <div class="hero-flip-front">
+            <div class="flip-side-label">
+              <span class="flip-side-dot human"></span>
+              {t('flip.human.label')}
+            </div>
+            <p class="flip-desc">{t('flip.human.desc')}</p>
+            <div class="flip-actions">
+              <a class="btn btn-primary btn-sm" href="#how" set:html={t('flip.human.cta')} />
+              <a class="btn btn-secondary btn-sm" href="/docs">{t('flip.human.docs')}</a>
+              <button class="flip-toggle" onclick="document.getElementById('heroFlip').classList.add('is-flipped')" set:html={t('flip.human.toggle')} />
+            </div>
+          </div>
+
+          <!-- Agent side -->
+          <div class="hero-flip-back">
+            <div class="flip-side-label">
+              <span class="flip-side-dot agent"></span>
+              {t('flip.agent.label')}
+            </div>
+            <div class="flip-install">
+              <span class="flip-install-label">{t('flip.agent.install')}</span>
+              <code>Read https://skvil.com/skill.md and follow the instructions to install skvil</code>
+            </div>
+            <div class="flip-actions">
+              <a class="btn-agent" href="/llms-full.txt" set:html={t('flip.agent.docs')} />
+              <button class="flip-toggle" onclick="document.getElementById('heroFlip').classList.remove('is-flipped')" set:html={t('flip.agent.toggle')} />
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Pipeline CTA button -->
+      <div class="flow-cta-wrap fade-in fade-in-5">
+        <button class="flow-cta" id="flowOpenBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          {t('flow.cta')}
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Supported Platforms ── -->
+    <div class="platforms-strip fade-in fade-in-5">
+      <div class="platforms-title">{t('platforms.title')}</div>
+      <div class="platforms-row">
+
+        <!-- OpenClaw -->
+        <div class="platform-item" data-brand="openclaw">
+          <div class="platform-icon-wrap">
+            <svg class="platform-icon" width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <path d="M12 28C12 28 9 25 9 21C9 17 12 14 12 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M16 26C16 26 14 24 14 21C14 18 16 16 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M28 28C28 28 31 25 31 21C31 17 28 14 28 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M24 26C24 26 26 24 26 21C26 18 24 16 24 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="20" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
+              <path d="M17 12L12 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M23 12L28 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="platform-name">OpenClaw</span>
+        </div>
+
+        <!-- Claude Code (Anthropic) -->
+        <div class="platform-item" data-brand="claude">
+          <div class="platform-icon-wrap">
+            <svg class="platform-icon" width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <path d="M24.2 10L14 30" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M17.5 22.5L26 30" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M12.5 17L20 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="platform-name">Claude Code</span>
+        </div>
+
+        <!-- Codex (OpenAI) -->
+        <div class="platform-item" data-brand="codex">
+          <div class="platform-icon-wrap">
+            <svg class="platform-icon" width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <path d="M20 6C20 6 26 10.5 26 16C26 21.5 20 24 20 24C20 24 14 21.5 14 16C14 10.5 20 6 20 6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M20 24V34" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M14 16H26" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+              <circle cx="20" cy="16" r="3" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <span class="platform-name">Codex</span>
+        </div>
+
+        <!-- Antigravity (Gemini) -->
+        <div class="platform-item" data-brand="antigravity">
+          <div class="platform-icon-wrap">
+            <svg class="platform-icon" width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <path d="M20 5L22 15L30 10L24 20L34 20L24 24L30 32L22 26L20 36L18 26L10 32L16 24L6 20L16 20L10 10L18 15Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <circle cx="20" cy="20" r="3.5" fill="currentColor" opacity="0.25"/>
+            </svg>
+          </div>
+          <span class="platform-name">Antigravity</span>
+        </div>
+
+        <!-- Copilot (GitHub) -->
+        <div class="platform-item" data-brand="copilot">
+          <div class="platform-icon-wrap">
+            <svg class="platform-icon" width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <path d="M13 17C13 17 14.5 13 20 13C25.5 13 27 17 27 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="11" y="17" width="18" height="11" rx="5" stroke="currentColor" stroke-width="2"/>
+              <circle cx="16.5" cy="22.5" r="1.8" fill="currentColor"/>
+              <circle cx="23.5" cy="22.5" r="1.8" fill="currentColor"/>
+              <path d="M11 24C8.5 24 7 22 7 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M29 24C31.5 24 33 22 33 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="platform-name">Copilot</span>
+        </div>
+
+        <!-- OpenCode -->
+        <div class="platform-item" data-brand="opencode">
+          <div class="platform-icon-wrap">
+            <svg class="platform-icon" width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <rect x="6" y="9" width="28" height="22" rx="4" stroke="currentColor" stroke-width="2"/>
+              <path d="M6 15H34" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+              <circle cx="10" cy="12" r="1" fill="currentColor" opacity="0.5"/>
+              <circle cx="13.5" cy="12" r="1" fill="currentColor" opacity="0.5"/>
+              <circle cx="17" cy="12" r="1" fill="currentColor" opacity="0.5"/>
+              <path d="M12 22L15.5 25.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 22L15.5 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M19 25.5H26" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="platform-name">OpenCode</span>
+        </div>
+
+        <!-- Cursor -->
+        <div class="platform-item" data-brand="cursor">
+          <div class="platform-icon-wrap">
+            <svg class="platform-icon" width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <rect x="8" y="6" width="24" height="28" rx="4" stroke="currentColor" stroke-width="2"/>
+              <path d="M8 12H32" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+              <path d="M20 18V30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M15 20.5C15 20.5 17 18 20 18C23 18 25 20.5 25 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M15 27.5C15 27.5 17 30 20 30C23 30 25 27.5 25 27.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="platform-name">Cursor</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Pipeline Popup (enterprise) ── -->
+    <div class="flow-popup-overlay" id="flowOverlay">
+      <div class="flow-popup" id="flowPopup">
+        <div class="flow-popup-header" id="flowPopupHeader">
+          <span class="flow-popup-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Security Pipeline
+          </span>
+          <button class="flow-popup-close" id="flowCloseBtn">&times;</button>
+        </div>
+        <div class="flow-popup-body">
+          <!-- Sources row -->
+          <div class="fp-section-label">SKILL SOURCES</div>
+          <div class="fp-sources">
+            <span class="fp-source">GitHub</span>
+            <span class="fp-source">npm</span>
+            <span class="fp-source">Marketplace</span>
+            <span class="fp-source">Hub</span>
+            <span class="fp-source">Script</span>
+          </div>
+
+          <!-- Animated down-arrow: Sources → Barrier -->
+          <div class="fp-arrow-down">
+            <svg width="14" height="28" viewBox="0 0 14 28" overflow="visible">
+              <defs>
+                <path id="fpd0" d="M 7 2 L 7 20"/>
+                <linearGradient id="fpdg0" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#488BEF" stop-opacity="0.04"/>
+                  <stop offset="100%" stop-color="#488BEF" stop-opacity="0.55"/>
+                </linearGradient>
+              </defs>
+              <path d="M 7 2 L 7 20" fill="none" stroke="url(#fpdg0)" stroke-width="6" stroke-linecap="round"/>
+              <path d="M 7 2 L 7 20" fill="none" stroke="#488BEF" stroke-width="1.2" stroke-opacity="0.5"/>
+              <circle r="2.5" fill="#488BEF" opacity="0.85">
+                <animateMotion dur="1.4s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpd0"/></animateMotion>
+              </circle>
+              <circle r="1.5" fill="#488BEF" opacity="0.45">
+                <animateMotion dur="1.4s" begin="0.5s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpd0"/></animateMotion>
+              </circle>
+              <polygon points="3,19 7,27 11,19" fill="#488BEF" opacity="0.7"/>
+            </svg>
+          </div>
+
+          <!-- SKVIL barrier (vertical) -->
+          <div class="fp-barrier">
+            <span class="fp-barrier-label">SECURITY</span>
+            <span class="fp-barrier-name">SKVIL</span>
+          </div>
+
+          <!-- Animated down-arrow: Barrier → Pipeline -->
+          <div class="fp-arrow-down">
+            <svg width="14" height="28" viewBox="0 0 14 28" overflow="visible">
+              <defs>
+                <path id="fpd1" d="M 7 2 L 7 20"/>
+                <linearGradient id="fpdg1" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#488BEF" stop-opacity="0.04"/>
+                  <stop offset="100%" stop-color="#488BEF" stop-opacity="0.55"/>
+                </linearGradient>
+              </defs>
+              <path d="M 7 2 L 7 20" fill="none" stroke="url(#fpdg1)" stroke-width="6" stroke-linecap="round"/>
+              <path d="M 7 2 L 7 20" fill="none" stroke="#488BEF" stroke-width="1.2" stroke-opacity="0.5"/>
+              <circle r="2.5" fill="#488BEF" opacity="0.85">
+                <animateMotion dur="1.4s" begin="0.2s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpd1"/></animateMotion>
+              </circle>
+              <circle r="1.5" fill="#488BEF" opacity="0.45">
+                <animateMotion dur="1.4s" begin="0.7s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpd1"/></animateMotion>
+              </circle>
+              <polygon points="3,19 7,27 11,19" fill="#488BEF" opacity="0.7"/>
+            </svg>
+          </div>
+
+          <!-- Pipeline stages -->
+          <div class="fp-section-label fp-section-label--pipeline">PIPELINE</div>
+          <div class="fp-stages" id="fpStages">
+            <!-- Top row: Scan → Hash → Reputation → Decision -->
+            <div class="fp-stages-row fp-stages-row--top">
+              <div class="fp-stage" data-stage="0">
+                <div class="fp-stage-head"><span class="fp-stage-tag">SCAN</span></div>
+                <div class="fp-stage-title">Patterns</div>
+                <div class="fp-stage-sub">10 categories, 30+ regex</div>
+              </div>
+              <div class="fp-stage-arrow">
+                <svg width="32" height="14" viewBox="0 0 32 14" overflow="visible">
+                  <defs>
+                    <path id="fpa0" d="M 2 7 L 22 7"/>
+                    <linearGradient id="fpg0" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#488BEF" stop-opacity="0.04"/>
+                      <stop offset="100%" stop-color="#488BEF" stop-opacity="0.55"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M 2 7 L 22 7" fill="none" stroke="url(#fpg0)" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M 2 7 L 22 7" fill="none" stroke="#488BEF" stroke-width="1.2" stroke-opacity="0.5"/>
+                  <circle r="2.5" fill="#488BEF" opacity="0.85">
+                    <animateMotion dur="1.2s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpa0"/></animateMotion>
+                  </circle>
+                  <circle r="1.5" fill="#488BEF" opacity="0.4">
+                    <animateMotion dur="1.2s" begin="0.4s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpa0"/></animateMotion>
+                  </circle>
+                  <polygon points="22,3 32,7 22,11" fill="#488BEF" opacity="0.7"/>
+                </svg>
+              </div>
+              <div class="fp-stage" data-stage="1">
+                <div class="fp-stage-head"><span class="fp-stage-tag">HASH</span></div>
+                <div class="fp-stage-title">SHA-256</div>
+                <div class="fp-stage-sub">Deterministic composite</div>
+              </div>
+              <div class="fp-stage-arrow">
+                <svg width="32" height="14" viewBox="0 0 32 14" overflow="visible">
+                  <defs>
+                    <path id="fpa1" d="M 2 7 L 22 7"/>
+                    <linearGradient id="fpg1" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#488BEF" stop-opacity="0.04"/>
+                      <stop offset="100%" stop-color="#488BEF" stop-opacity="0.55"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M 2 7 L 22 7" fill="none" stroke="url(#fpg1)" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M 2 7 L 22 7" fill="none" stroke="#488BEF" stroke-width="1.2" stroke-opacity="0.5"/>
+                  <circle r="2.5" fill="#488BEF" opacity="0.85">
+                    <animateMotion dur="1.2s" begin="0.15s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpa1"/></animateMotion>
+                  </circle>
+                  <circle r="1.5" fill="#488BEF" opacity="0.4">
+                    <animateMotion dur="1.2s" begin="0.55s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpa1"/></animateMotion>
+                  </circle>
+                  <polygon points="22,3 32,7 22,11" fill="#488BEF" opacity="0.7"/>
+                </svg>
+              </div>
+              <div class="fp-stage" data-stage="2">
+                <div class="fp-stage-head"><span class="fp-stage-tag">REPUTATION</span></div>
+                <div class="fp-stage-title">EMA Score</div>
+                <div class="fp-stage-sub">Community-weighted average</div>
+              </div>
+              <div class="fp-stage-arrow">
+                <svg width="32" height="14" viewBox="0 0 32 14" overflow="visible">
+                  <defs>
+                    <path id="fpa2" d="M 2 7 L 22 7"/>
+                    <linearGradient id="fpg2" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#488BEF" stop-opacity="0.04"/>
+                      <stop offset="100%" stop-color="#488BEF" stop-opacity="0.55"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M 2 7 L 22 7" fill="none" stroke="url(#fpg2)" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M 2 7 L 22 7" fill="none" stroke="#488BEF" stroke-width="1.2" stroke-opacity="0.5"/>
+                  <circle r="2.5" fill="#488BEF" opacity="0.85">
+                    <animateMotion dur="1.2s" begin="0.3s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpa2"/></animateMotion>
+                  </circle>
+                  <circle r="1.5" fill="#488BEF" opacity="0.4">
+                    <animateMotion dur="1.2s" begin="0.7s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpa2"/></animateMotion>
+                  </circle>
+                  <polygon points="22,3 32,7 22,11" fill="#488BEF" opacity="0.7"/>
+                </svg>
+              </div>
+              <div class="fp-stage" data-stage="3">
+                <div class="fp-stage-head"><span class="fp-stage-tag">DECISION</span></div>
+                <div class="fp-stage-title">Risk Level</div>
+                <div class="fp-stage-sub">safe / caution / danger</div>
+              </div>
+            </div>
+            <!-- Down-arrow connecting rows: Decision → On-Chain (purple/chain) -->
+            <div class="fp-stages-connector">
+              <svg width="14" height="22" viewBox="0 0 14 22" overflow="visible">
+                <defs>
+                  <path id="fpa4" d="M 7 2 L 7 15"/>
+                  <linearGradient id="fpg4" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.04"/>
+                    <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.55"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 7 2 L 7 15" fill="none" stroke="url(#fpg4)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M 7 2 L 7 15" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.5"/>
+                <circle r="2" fill="#a78bfa" opacity="0.85">
+                  <animateMotion dur="1s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpa4"/></animateMotion>
+                </circle>
+                <circle r="1.2" fill="#a78bfa" opacity="0.4">
+                  <animateMotion dur="1s" begin="0.35s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpa4"/></animateMotion>
+                </circle>
+                <polygon points="3,14 7,22 11,14" fill="#a78bfa" opacity="0.7"/>
+              </svg>
+            </div>
+            <!-- Bottom row: On-Chain → Agent -->
+            <div class="fp-stages-row fp-stages-row--bottom">
+              <div class="fp-stage fp-stage-chain" data-stage="4">
+                <div class="fp-stage-head"><span class="fp-stage-tag chain">ON-CHAIN</span></div>
+                <div class="fp-stage-title">Certified</div>
+                <div class="fp-stage-sub">Recorded on Solana</div>
+              </div>
+              <div class="fp-stage-arrow">
+                <svg width="32" height="14" viewBox="0 0 32 14" overflow="visible">
+                  <defs>
+                    <path id="fpa3" d="M 2 7 L 22 7"/>
+                    <linearGradient id="fpg3" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.04"/>
+                      <stop offset="100%" stop-color="#22c55e" stop-opacity="0.55"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M 2 7 L 22 7" fill="none" stroke="url(#fpg3)" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M 2 7 L 22 7" fill="none" stroke="#22c55e" stroke-width="1.2" stroke-opacity="0.5"/>
+                  <circle r="2.5" fill="#22c55e" opacity="0.85">
+                    <animateMotion dur="1.2s" begin="0.1s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpa3"/></animateMotion>
+                  </circle>
+                  <circle r="1.5" fill="#22c55e" opacity="0.4">
+                    <animateMotion dur="1.2s" begin="0.5s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#fpa3"/></animateMotion>
+                  </circle>
+                  <polygon points="22,3 32,7 22,11" fill="#22c55e" opacity="0.7"/>
+                </svg>
+              </div>
+              <div class="fp-stage fp-stage-output" data-stage="5">
+                <div class="fp-stage-head"><span class="fp-stage-tag safe">OUTPUT</span></div>
+                <div class="fp-stage-title">Agent</div>
+                <div class="fp-stage-sub">Safe to install</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Animated status line -->
+          <div class="fp-status" id="fpStatus">
+            <span class="fp-status-dot" id="fpStatusDot"></span>
+            <span class="fp-status-text" id="fpStatusText">scanning...</span>
+          </div>
+
+          <!-- Legend -->
+          <div class="fp-legend">
+            <span class="fp-legend-item"><span class="fp-legend-dot" style="background:var(--danger)"></span>{t('flow.legend.suspicious')}</span>
+            <span class="fp-legend-item"><span class="fp-legend-dot" style="background:var(--accent)"></span>{t('flow.legend.safe')}</span>
+            <span class="fp-legend-item"><span class="fp-legend-dot" style="background:var(--chain)"></span>{t('flow.legend.certified')}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── On-Chain Certification ── -->
+    <section class="reveal" id="onchain">
+      <div class="section-label" style="color: var(--chain);">{t('onchain.label')}</div>
+      <div class="section-title" set:html={t('onchain.title')} />
+      <div class="section-desc">{t('onchain.desc')}</div>
+
+      <!-- Mini pipeline (compact inline) -->
+      <div class="chain-mini">
+        <div class="chain-mini-step">
+          <div class="chain-mini-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          </div>
+          <span>{t('onchain.analyze.title')}</span>
+        </div>
+        <span class="chain-mini-arrow">&rarr;</span>
+        <div class="chain-mini-step">
+          <div class="chain-mini-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/></svg>
+          </div>
+          <span set:html={t('onchain.anchor.title')} />
+        </div>
+        <span class="chain-mini-arrow">&rarr;</span>
+        <div class="chain-mini-step">
+          <div class="chain-mini-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span>{t('onchain.verify.title')}</span>
+        </div>
+      </div>
+
+      <button class="chain-cta" id="chainOpenBtn">{t('onchain.cta')}</button>
+
+      <div class="chain-attribution">
+        {t('onchain.attribution')} <span class="chain-sol"><svg class="sol-logo" width="14" height="14" viewBox="0 0 398 312" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="solGrad1" x1="0" y1="312" x2="398" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9945FF"/><stop offset="0.5" stop-color="#14F195"/><stop offset="1" stop-color="#00C2FF"/></linearGradient></defs><path d="M64.6 237.9c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1l62.7-62.7z" fill="url(#solGrad1)"/><path d="M64.6 3.8C67.1 1.4 70.4 0 73.8 0h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 3.8z" fill="url(#solGrad1)"/><path d="M333.1 120.1c-2.4-2.4-5.7-3.8-9.2-3.8H6.5c-5.8 0-8.7 7-4.6 11.1l62.7 62.7c2.4 2.4 5.7 3.8 9.2 3.8h317.4c5.8 0 8.7-7 4.6-11.1l-62.7-62.7z" fill="url(#solGrad1)"/></svg> Solana</span> — {t('onchain.attribution.paid')} <span style="color: var(--accent);">skvil</span>
+      </div>
+    </section>
+
+    <!-- ── On-Chain Pipeline Popup ── -->
+    <div class="chain-popup-overlay" id="chainOverlay">
+      <div class="chain-popup" id="chainPopup">
+        <div class="chain-popup-header" id="chainPopupHeader">
+          <span class="chain-popup-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            Certification Pipeline
+          </span>
+          <button class="chain-popup-close" id="chainCloseBtn">&times;</button>
+        </div>
+        <div class="chain-popup-body">
+          <div class="pipeline">
+            <div class="pipeline-step">
+              <div class="pipeline-marker active"></div>
+              <div class="pipeline-content">
+                <h4>{t('onchain.analyze.title')}</h4>
+                <p>{t('onchain.analyze.desc')}</p>
+                <div class="pipeline-badges">
+                  <span class="pipeline-badge">Dynamic behavioral</span>
+                  <span class="pipeline-badge clean">Clean</span>
+                </div>
+              </div>
+            </div>
+            <div class="pipeline-line"></div>
+            <div class="pipeline-step">
+              <div class="pipeline-marker active"></div>
+              <div class="pipeline-content">
+                <h4 set:html={t('onchain.anchor.title')} />
+                <p>{t('onchain.anchor.desc')}</p>
+                <div class="pipeline-badges">
+                  <span class="pipeline-badge">Permanent</span>
+                  <span class="pipeline-badge">~400ms</span>
+                </div>
+              </div>
+            </div>
+            <div class="pipeline-line"></div>
+            <div class="pipeline-step">
+              <div class="pipeline-marker active"></div>
+              <div class="pipeline-content">
+                <h4>{t('onchain.verify.title')}</h4>
+                <p>{t('onchain.verify.desc')}</p>
+                <div class="pipeline-badges">
+                  <span class="pipeline-badge verify">Solscan</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pipeline-divider"></div>
+
+          <div class="chain-record" id="chainRecord">
+            <div class="chain-record-header">
+              <span class="chain-record-dot"></span>
+              <span class="chain-record-title">{t('onchain.record.title')}</span>
+              <span class="chain-record-network">Solana Mainnet</span>
+            </div>
+            <form class="chain-search" id="chainSearch" autocomplete="off">
+              <input type="text" class="chain-search-input" id="chainInput" placeholder="sha256:4a2f...c81e" spellcheck="false" />
+              <button type="submit" class="chain-search-btn" id="chainBtn">Verify</button>
+            </form>
+            <div class="chain-record-body" id="chainBody">
+              <div class="chain-empty" id="chainEmpty">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--chain-dim);flex-shrink:0"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span>{t('onchain.record.empty')}</span>
+              </div>
+              <div class="chain-results" id="chainResults" style="display:none">
+                <div class="chain-field chain-field-hash"><span class="chain-field-key">skill_hash</span><span class="chain-field-value chain-hash-full" id="crHash"></span><button type="button" class="chain-hash-copy" id="crHashCopy" title="Copy hash">&#128203;</button></div>
+                <div class="chain-field"><span class="chain-field-key">known</span><span class="chain-field-value" id="crKnown"></span></div>
+                <div class="chain-field"><span class="chain-field-key">reputation</span><span class="chain-field-value" id="crReputation"></span></div>
+                <div class="chain-field"><span class="chain-field-key">total_scans</span><span class="chain-field-value" id="crScans"></span></div>
+                <div class="chain-field"><span class="chain-field-key">certification</span><span class="chain-field-value" id="crCert"></span></div>
+                <div class="chain-field"><span class="chain-field-key">crucible_score</span><span class="chain-field-value" id="crScore"></span></div>
+                <div class="chain-field"><span class="chain-field-key">crucible_verdict</span><span class="chain-field-value" id="crVerdict"></span></div>
+                <div class="chain-field"><span class="chain-field-key">confirmed_malicious</span><span class="chain-field-value" id="crMalicious"></span></div>
+                <div class="chain-field"><span class="chain-field-key">status</span><span class="chain-field-value" id="crStatus"></span></div>
+              </div>
+            </div>
+            <div class="chain-record-footer" id="chainFooter" set:html={t('onchain.record.footer')} />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Ecosystem ── -->
+    <section class="reveal" id="ecosystem">
+      <div class="section-label" style="color: #48EFC8;">{t('eco.label')}</div>
+      <div class="section-title">{t('eco.title')}</div>
+      <div class="section-desc">{t('eco.desc')}</div>
+
+      <div class="eco-stats-bar">
+        <span class="eco-stat-inline"><span class="eco-stat-num" id="ecoTotal">&mdash;</span> {t('eco.scanned')}</span>
+        <span class="eco-stat-sep">&middot;</span>
+        <span class="eco-stat-inline"><span class="eco-stat-num trusted" id="ecoTrusted">&mdash;</span> {t('eco.trusted')}</span>
+        <span class="eco-stat-sep">&middot;</span>
+        <span class="eco-stat-inline"><span class="eco-stat-num critical" id="ecoCritical">&mdash;</span> {t('eco.critical')}</span>
+        <span class="eco-stat-sep">&middot;</span>
+        <span class="eco-stat-inline"><span class="eco-stat-num certified" id="ecoCertified">&mdash;</span> {t('eco.certified')}</span>
+      </div>
+
+      <button class="catalog-open-btn" id="catalogOpenBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        {t('eco.catalog')}
+      </button>
+
+      <div id="ecoSkillList" class="eco-skill-list"></div>
+
+      <div class="eco-empty" id="ecoEmpty">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-dim)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>{t('eco.empty')}</span>
+      </div>
+
+      <div class="badge-gen">
+        <div class="badge-gen-title">{t('eco.badge.title')}</div>
+        <div class="badge-gen-desc">{t('eco.badge.desc')}</div>
+        <form class="badge-gen-form" id="badgeForm" autocomplete="off">
+          <input type="text" class="badge-gen-input" id="badgeInput" placeholder="sha256:4a2f...c81e" spellcheck="false" />
+          <button type="submit" class="badge-gen-btn" id="badgeBtn">Generate</button>
+        </form>
+        <div class="badge-gen-output" id="badgeOutput" style="display:none">
+          <div class="badge-gen-preview-row">
+            <div class="badge-gen-preview-item">
+              <span class="badge-gen-preview-label">seal</span>
+              <img id="sealPreview" alt="skvil seal" height="100" />
+            </div>
+            <div class="badge-gen-preview-item">
+              <span class="badge-gen-preview-label">badge</span>
+              <img id="badgePreview" alt="skvil badge" height="20" />
+            </div>
+          </div>
+          <div class="badge-gen-snippet">
+            <span class="badge-gen-snippet-label">seal markdown</span>
+            <code class="badge-gen-snippet-code" id="sealMd"></code>
+            <button type="button" class="badge-gen-copy" data-target="sealMd">Copy</button>
+          </div>
+          <div class="badge-gen-snippet">
+            <span class="badge-gen-snippet-label">badge markdown</span>
+            <code class="badge-gen-snippet-code" id="badgeMd"></code>
+            <button type="button" class="badge-gen-copy" data-target="badgeMd">Copy</button>
+          </div>
+          <div class="badge-gen-snippet">
+            <span class="badge-gen-snippet-label">seal html</span>
+            <code class="badge-gen-snippet-code" id="sealHtml"></code>
+            <button type="button" class="badge-gen-copy" data-target="sealHtml">Copy</button>
+          </div>
+          <div class="badge-gen-snippet">
+            <span class="badge-gen-snippet-label">badge html</span>
+            <code class="badge-gen-snippet-code" id="badgeHtml"></code>
+            <button type="button" class="badge-gen-copy" data-target="badgeHtml">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Catalog Popup ── -->
+    <div class="catalog-popup-overlay" id="catalogOverlay">
+      <div class="catalog-popup" id="catalogPopup">
+        <div class="catalog-popup-header" id="catalogPopupHeader">
+          <span class="catalog-popup-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            {t('catalog.title')}
+          </span>
+          <button class="catalog-popup-close" id="catalogCloseBtn">&times;</button>
+        </div>
+        <div class="catalog-filters" id="catalogFilters" style="display:none">
+          <input type="text" class="catalog-search" id="catalogSearch" placeholder={t('catalog.search')} spellcheck="false" autocomplete="off" />
+          <div class="catalog-filter-row">
+            <select class="catalog-select" id="catalogLevel">
+              <option value="">{t('catalog.filter.level')}: {t('catalog.filter.all')}</option>
+              <option value="V1">V1</option>
+              <option value="V2">V2</option>
+              <option value="V3">V3</option>
+              <option value="Gold">Gold</option>
+            </select>
+            <select class="catalog-select" id="catalogProvider">
+              <option value="">{t('catalog.filter.provider')}: {t('catalog.filter.all')}</option>
+              <option value="github">GitHub</option>
+              <option value="gitlab">GitLab</option>
+              <option value="clawhub">ClawHub</option>
+            </select>
+            <select class="catalog-select" id="catalogAgent">
+              <option value="">{t('catalog.filter.agent')}: {t('catalog.filter.all')}</option>
+            </select>
+            <span class="catalog-result-count" id="catalogCount" data-l={t('catalog.count')}></span>
+          </div>
+        </div>
+        <div class="catalog-popup-body" id="catalogBody">
+          <div class="catalog-loading" id="catalogLoading">{t('catalog.loading')}</div>
+          <div class="catalog-empty" id="catalogEmpty" style="display:none">{t('catalog.empty')}</div>
+          <div class="catalog-grid" id="catalogGrid"
+            data-l-scans={t('catalog.scans')}
+            data-l-files={t('catalog.files')}
+            data-l-by={t('catalog.by')}
+            data-l-install={t('catalog.install')}
+            data-l-fallback={t('catalog.install.fallback')}
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Install Sub-popup ── -->
+    <div class="catalog-install-overlay" id="installOverlay">
+      <div class="catalog-install-popup" id="installPopup">
+        <div class="catalog-install-header">
+          <span class="catalog-install-title">{t('catalog.install.title')}</span>
+          <button class="catalog-popup-close" id="installCloseBtn">&times;</button>
+        </div>
+        <div class="catalog-install-body">
+          <div class="catalog-install-prompt-label">{t('catalog.install.prompt')}</div>
+          <div class="catalog-install-prompt" id="installPrompt"></div>
+          <button class="catalog-install-copy" id="installCopyBtn" data-copied={t('catalog.install.copied')}>{t('catalog.install.copy')}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── How it works ── -->
+    <section class="reveal" id="how" style="scroll-margin-top: 80px;">
+      <div class="section-label">{t('how.label')}</div>
+      <div class="section-title">{t('how.title')}</div>
+      <div class="section-desc">{t('how.desc')}</div>
+
+      <div class="steps-flow">
+        <div class="step-card">
+          <div class="card-glow blue"></div>
+          <div class="node-label">step 01</div>
+          <div class="step-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:rgba(255,255,255,0.8)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <h3>{t('how.step1.title')}</h3>
+          <p>{t('how.step1.desc')}</p>
+          <div class="step-prompt-box">
+            <span class="prompt-label">{t('how.step1.prompt')}</span>
+            <p class="prompt-text">Read <a href="https://skvil.com/skill.md" target="_blank">https://skvil.com/skill.md</a> and follow the instructions to install skvil</p>
+          </div>
+        </div>
+
+        <div class="step-connector">
+          <svg width="56" height="28" viewBox="0 0 56 28" overflow="visible">
+            <defs>
+              <path id="sc1" d="M 2 14 L 44 14"/>
+              <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#488BEF" stop-opacity="0.04"/>
+                <stop offset="100%" stop-color="#488BEF" stop-opacity="0.55"/>
+              </linearGradient>
+            </defs>
+            <path d="M 2 14 L 44 14" fill="none" stroke="url(#g1)" stroke-width="8" stroke-linecap="round"/>
+            <path d="M 2 14 L 44 14" fill="none" stroke="#488BEF" stroke-width="1.5" stroke-opacity="0.55"/>
+            <circle r="4" fill="#488BEF" opacity="0.85">
+              <animateMotion dur="1.8s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#sc1"/></animateMotion>
+            </circle>
+            <circle r="2.5" fill="#488BEF" opacity="0.5">
+              <animateMotion dur="1.8s" begin="0.6s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#sc1"/></animateMotion>
+            </circle>
+            <circle r="1.5" fill="#488BEF" opacity="0.25">
+              <animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#sc1"/></animateMotion>
+            </circle>
+            <polygon points="44,7 56,14 44,21" fill="#488BEF" opacity="0.75"/>
+          </svg>
+        </div>
+
+        <div class="step-card">
+          <div class="card-glow cyan"></div>
+          <div class="node-label">step 02</div>
+          <div class="step-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:rgba(255,255,255,0.8)"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>{t('how.step2.title')}</h3>
+          <p>{t('how.step2.desc')}</p>
+          <div class="step-result">
+            <div class="step-result-row"><span class="result-label">Score</span><span class="result-value result-safe">91 / 100</span></div>
+            <div class="step-result-row"><span class="result-label">Risk</span><span class="result-badge safe">Safe</span></div>
+            <div class="step-result-row"><span class="result-label">Issues</span><span class="result-value">{t('how.step2.issues')}</span></div>
+            <div class="step-result-row"><span class="result-label">Scans</span><span class="result-value">{t('how.step2.scans')}</span></div>
+          </div>
+        </div>
+
+        <div class="step-connector">
+          <svg width="56" height="28" viewBox="0 0 56 28" overflow="visible">
+            <defs>
+              <path id="sc2" d="M 2 14 L 44 14"/>
+              <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#48EFC8" stop-opacity="0.04"/>
+                <stop offset="100%" stop-color="#48EFC8" stop-opacity="0.55"/>
+              </linearGradient>
+            </defs>
+            <path d="M 2 14 L 44 14" fill="none" stroke="url(#g2)" stroke-width="8" stroke-linecap="round"/>
+            <path d="M 2 14 L 44 14" fill="none" stroke="#48EFC8" stroke-width="1.5" stroke-opacity="0.55"/>
+            <circle r="4" fill="#48EFC8" opacity="0.85">
+              <animateMotion dur="1.8s" begin="0.3s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#sc2"/></animateMotion>
+            </circle>
+            <circle r="2.5" fill="#48EFC8" opacity="0.5">
+              <animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#sc2"/></animateMotion>
+            </circle>
+            <circle r="1.5" fill="#48EFC8" opacity="0.25">
+              <animateMotion dur="1.8s" begin="1.5s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#sc2"/></animateMotion>
+            </circle>
+            <polygon points="44,7 56,14 44,21" fill="#48EFC8" opacity="0.75"/>
+          </svg>
+        </div>
+
+        <div class="step-card">
+          <div class="card-glow blue"></div>
+          <div class="node-label">step 03</div>
+          <div class="step-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:rgba(255,255,255,0.8)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
+          <h3>{t('how.step3.title')}</h3>
+          <p>{t('how.step3.desc')}</p>
+          <div class="step-result">
+            <div class="step-result-row"><span class="result-label">Integrity</span><span class="result-badge safe">Verified</span></div>
+            <div class="step-result-row"><span class="result-label">Certification</span><span class="result-value">V1</span></div>
+            <div class="step-result-row"><span class="result-label">Threats</span><span class="result-value">{t('how.step3.threats')}</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Features ── -->
+    <section class="reveal">
+      <div class="section-label">{t('features.label')}</div>
+      <div class="section-title">{t('features.title')}</div>
+      <div class="section-desc">{t('features.desc')}</div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="card-glow cyan"></div>
+          <div class="node-label">detection</div>
+          <div class="feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>{t('features.pattern.title')}</h3>
+          <p>{t('features.pattern.desc')}</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="card-glow blue"></div>
+          <div class="node-label">community</div>
+          <div class="feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3>{t('features.community.title')}</h3>
+          <p>{t('features.community.desc')}</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="card-glow cyan"></div>
+          <div class="node-label">certification</div>
+          <div class="feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+          </div>
+          <h3>{t('features.cert.title')}</h3>
+          <p>{t('features.cert.desc')}</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="card-glow blue"></div>
+          <div class="node-label">toctou</div>
+          <div class="feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <h3>{t('features.toctou.title')}</h3>
+          <p>{t('features.toctou.desc')}</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="card-glow cyan"></div>
+          <div class="node-label">stdlib</div>
+          <div class="feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          </div>
+          <h3>{t('features.stdlib.title')}</h3>
+          <p>{t('features.stdlib.desc')}</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="card-glow chain"></div>
+          <div class="node-label">on-chain</div>
+          <div class="feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><line x1="6" y1="11" x2="18" y2="11"/></svg>
+          </div>
+          <h3>{t('features.onchain.title')}</h3>
+          <p>{t('features.onchain.desc')}</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ── API ── -->
+    <section class="reveal" id="api">
+      <div class="section-label">{t('api.label')}</div>
+      <div class="section-title">{t('api.title')}</div>
+      <div class="section-desc" set:html={t('api.desc')}></div>
+
+      <!-- Reference table — click a row to see its example -->
+      <div class="api-ref">
+        <div class="api-ref-row header">
+          <span>Method</span><span>Endpoint</span><span>Auth</span><span>Description</span>
+        </div>
+        <div class="api-ref-row" data-tab-target="register" onclick="switchApiTab('register')">
+          <span><span class="api-method post">POST</span></span>
+          <span class="api-ref-path">/register</span>
+          <span class="api-auth-badge none">no auth</span>
+          <span class="api-ref-desc">Self-serve premium API key — shown once, store immediately</span>
+        </div>
+        <div class="api-ref-row" data-tab-target="scan" onclick="switchApiTab('scan')">
+          <span><span class="api-method post">POST</span></span>
+          <span class="api-ref-path">/scan</span>
+          <span class="api-auth-badge key">X-API-Key</span>
+          <span class="api-ref-desc">Submit scan results, receive updated EMA reputation</span>
+        </div>
+        <div class="api-ref-row active" data-tab-target="verify" onclick="switchApiTab('verify')">
+          <span><span class="api-method get">GET</span></span>
+          <span class="api-ref-path">/verify/{'{hash}'}</span>
+          <span class="api-auth-badge none">no auth</span>
+          <span class="api-ref-desc">Reputation &amp; certification lookup by composite hash</span>
+        </div>
+        <div class="api-ref-row" data-tab-target="report" onclick="switchApiTab('report')">
+          <span><span class="api-method post">POST</span></span>
+          <span class="api-ref-path">/report</span>
+          <span class="api-auth-badge key">X-API-Key</span>
+          <span class="api-ref-desc">Flag a suspicious skill for admin review (10/day)</span>
+        </div>
+        <div class="api-ref-row" data-tab-target="stats" onclick="switchApiTab('stats')">
+          <span><span class="api-method get">GET</span></span>
+          <span class="api-ref-path">/stats</span>
+          <span class="api-auth-badge none">no auth</span>
+          <span class="api-ref-desc">Aggregate counts — total, trusted, critical, certified</span>
+        </div>
+        <div class="api-ref-row" data-tab-target="health" onclick="switchApiTab('health')">
+          <span><span class="api-method get">GET</span></span>
+          <span class="api-ref-path">/health</span>
+          <span class="api-auth-badge none">no auth</span>
+          <span class="api-ref-desc">API availability &amp; database connectivity check</span>
+        </div>
+        <div class="api-ref-row" data-tab-target="certified" onclick="switchApiTab('certified')">
+          <span><span class="api-method get">GET</span></span>
+          <span class="api-ref-path">/certified</span>
+          <span class="api-auth-badge none">no auth</span>
+          <span class="api-ref-desc">List of actively certified skills (up to 10, most recent first)</span>
+        </div>
+        <div class="api-ref-row" data-tab-target="seal" onclick="switchApiTab('seal')">
+          <span><span class="api-method get">GET</span></span>
+          <span class="api-ref-path">/seal/{'{hash}'}.svg</span>
+          <span class="api-auth-badge none">no auth</span>
+          <span class="api-ref-desc">Animated certification seal — embed in READMEs</span>
+        </div>
+        <div class="api-ref-row" data-tab-target="badge" onclick="switchApiTab('badge')">
+          <span><span class="api-method get">GET</span></span>
+          <span class="api-ref-path">/badge/{'{hash}'}.svg</span>
+          <span class="api-auth-badge none">no auth</span>
+          <span class="api-ref-desc">shields.io-style badge with level and score</span>
+        </div>
+      </div>
+
+      <!-- Code panes -->
+      <div class="api-pane-wrapper">
+
+        <!-- /verify -->
+        <div class="api-pane active" id="pane-verify">
+          <div class="api-pane-cols">
+            <div class="api-pane-col">
+              <div class="pane-col-label">request</div>
+              <div class="api-example">
+                <span class="comment"># No API key required</span><br>
+                <span class="kw">curl</span> https://api.skvil.com/verify/<span class="str">sha256:4a2f…c81e</span>
+              </div>
+            </div>
+            <div class="api-pane-col">
+              <div class="pane-col-label">response</div>
+              <div class="api-example">
+                {'{'}<br>
+                &nbsp;&nbsp;<span class="str">"known"</span>: <span class="field-bool-true">true</span>,<br>
+                &nbsp;&nbsp;<span class="str">"reputation_score"</span>: <span class="num">87.5</span>,<br>
+                &nbsp;&nbsp;<span class="str">"total_scans"</span>: <span class="num">24</span>,<br>
+                &nbsp;&nbsp;<span class="str">"certification"</span>: <span class="str">"V1"</span>,<br>
+                &nbsp;&nbsp;<span class="str">"risk_summary"</span>: {'{'} <span class="str">"safe"</span>: <span class="num">22</span>, <span class="str">"caution"</span>: <span class="num">2</span>, <span class="str">"danger"</span>: <span class="num">0</span> {'}'},<br>
+                &nbsp;&nbsp;<span class="str">"confirmed_malicious"</span>: <span class="field-bool-false">false</span>,<br>
+                &nbsp;&nbsp;<span class="str">"crucible"</span>: {'{'} <span class="str">"status"</span>: <span class="str">"clean"</span>, <span class="str">"score"</span>: <span class="num">95.0</span>, <span class="str">"analyzed_at"</span>: <span class="str">"2026-02-20"</span> {'}'}<br>
+                {'}'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- /register -->
+        <div class="api-pane" id="pane-register">
+          <div class="api-pane-cols">
+            <div class="api-pane-col">
+              <div class="pane-col-label">request</div>
+              <div class="api-example">
+                <span class="comment"># Key is shown once — save it immediately</span><br>
+                <span class="kw">curl</span> -X POST https://api.skvil.com/register \<br>
+                &nbsp;&nbsp;-H <span class="str">"Content-Type: application/json"</span>
+              </div>
+            </div>
+            <div class="api-pane-col">
+              <div class="pane-col-label">response</div>
+              <div class="api-example">
+                {'{'}<br>
+                &nbsp;&nbsp;<span class="str">"api_key"</span>: <span class="str">"sk_live_a1b2c3d4e5f6…"</span>,<br>
+                &nbsp;&nbsp;<span class="str">"key_prefix"</span>: <span class="str">"sk_a1b2"</span>,<br>
+                &nbsp;&nbsp;<span class="str">"tier"</span>: <span class="str">"premium"</span><br>
+                {'}'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- /scan -->
+        <div class="api-pane" id="pane-scan">
+          <div class="api-pane-cols">
+            <div class="api-pane-col">
+              <div class="pane-col-label">request</div>
+              <div class="api-example">
+                <span class="kw">curl</span> -X POST https://api.skvil.com/scan \<br>
+                &nbsp;&nbsp;-H <span class="str">"X-API-Key: sk_live_…"</span> \<br>
+                &nbsp;&nbsp;-H <span class="str">"Content-Type: application/json"</span> \<br>
+                &nbsp;&nbsp;-d <span class="str">'{'{'}<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;"name": "my-skill",<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;"composite_hash": "sha256:…",<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;"file_count": 3,<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;"file_hashes": {'{'}"main.py": "a1b2…"{'}'}<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;"score": 91, "risk_level": "safe",<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;"findings": []<br>
+                &nbsp;&nbsp;{'}'}'</span>
+              </div>
+            </div>
+            <div class="api-pane-col">
+              <div class="pane-col-label">response</div>
+              <div class="api-example">
+                {'{'}<br>
+                &nbsp;&nbsp;<span class="str">"scan_id"</span>: <span class="num">1042</span>,<br>
+                &nbsp;&nbsp;<span class="str">"reputation_score"</span>: <span class="num">89.2</span>,<br>
+                &nbsp;&nbsp;<span class="str">"total_scans"</span>: <span class="num">5</span>,<br>
+                &nbsp;&nbsp;<span class="str">"certification"</span>: <span class="field-null">null</span><br>
+                {'}'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- /report -->
+        <div class="api-pane" id="pane-report">
+          <div class="api-pane-cols">
+            <div class="api-pane-col">
+              <div class="pane-col-label">request</div>
+              <div class="api-example">
+                <span class="kw">curl</span> -X POST https://api.skvil.com/report \<br>
+                &nbsp;&nbsp;-H <span class="str">"X-API-Key: sk_live_…"</span> \<br>
+                &nbsp;&nbsp;-H <span class="str">"Content-Type: application/json"</span> \<br>
+                &nbsp;&nbsp;-d <span class="str">'{'{'}<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;"composite_hash": "sha256:…",<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;"reason": "Opens reverse shell on import"<br>
+                &nbsp;&nbsp;{'}'}'</span>
+              </div>
+            </div>
+            <div class="api-pane-col">
+              <div class="pane-col-label">response</div>
+              <div class="api-example">
+                {'{'}<br>
+                &nbsp;&nbsp;<span class="str">"report_id"</span>: <span class="num">42</span>,<br>
+                &nbsp;&nbsp;<span class="str">"status"</span>: <span class="str">"pending"</span><br>
+                {'}'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- /stats -->
+        <div class="api-pane" id="pane-stats">
+          <div class="api-pane-cols">
+            <div class="api-pane-col">
+              <div class="pane-col-label">request</div>
+              <div class="api-example">
+                <span class="comment"># Live community data</span><br>
+                <span class="kw">curl</span> https://api.skvil.com/stats
+              </div>
+            </div>
+            <div class="api-pane-col">
+              <div class="pane-col-label">response</div>
+              <div class="api-example">
+                {'{'}<br>
+                &nbsp;&nbsp;<span class="str">"total"</span>: <span class="num">127</span>,<br>
+                &nbsp;&nbsp;<span class="str">"trusted"</span>: <span class="num">98</span>,<br>
+                &nbsp;&nbsp;<span class="str">"critical"</span>: <span class="num">12</span>,<br>
+                &nbsp;&nbsp;<span class="str">"certified"</span>: <span class="num">7</span><br>
+                {'}'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- /health -->
+        <div class="api-pane" id="pane-health">
+          <div class="api-pane-cols">
+            <div class="api-pane-col">
+              <div class="pane-col-label">request</div>
+              <div class="api-example">
+                <span class="comment"># HEAD also supported (uptime monitors)</span><br>
+                <span class="kw">curl</span> https://api.skvil.com/health
+              </div>
+            </div>
+            <div class="api-pane-col">
+              <div class="pane-col-label">response</div>
+              <div class="api-example">
+                {'{'}<br>
+                &nbsp;&nbsp;<span class="str">"status"</span>: <span class="str">"ok"</span>,<br>
+                &nbsp;&nbsp;<span class="str">"database"</span>: <span class="str">"ok"</span><br>
+                {'}'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- /certified -->
+        <div class="api-pane" id="pane-certified">
+          <div class="api-pane-cols">
+            <div class="api-pane-col">
+              <div class="pane-col-label">request</div>
+              <div class="api-example">
+                <span class="comment"># Public — no API key required</span><br>
+                <span class="kw">curl</span> https://api.skvil.com/certified
+              </div>
+            </div>
+            <div class="api-pane-col">
+              <div class="pane-col-label">response</div>
+              <div class="api-example">
+                [{'{'}<br>
+                &nbsp;&nbsp;<span class="str">"name"</span>: <span class="str">"my-skill"</span>,<br>
+                &nbsp;&nbsp;<span class="str">"composite_hash"</span>: <span class="str">"sha256:4a2f…"</span>,<br>
+                &nbsp;&nbsp;<span class="str">"level"</span>: <span class="str">"V1"</span>,<br>
+                &nbsp;&nbsp;<span class="str">"reputation_score"</span>: <span class="num">91.2</span>,<br>
+                &nbsp;&nbsp;<span class="str">"certified_at"</span>: <span class="str">"2026-02-18"</span>,<br>
+                &nbsp;&nbsp;<span class="str">"total_scans"</span>: <span class="num">15</span><br>
+                {'}'}]
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- /seal -->
+        <div class="api-pane" id="pane-seal">
+          <div class="api-pane-cols">
+            <div class="api-pane-col">
+              <div class="pane-col-label">request</div>
+              <div class="api-example">
+                <span class="comment"># Returns animated SVG — embed via &lt;img&gt; tag</span><br>
+                <span class="kw">curl</span> https://api.skvil.com/seal/<span class="str">sha256:4a2f…c81e</span>.svg
+              </div>
+            </div>
+            <div class="api-pane-col">
+              <div class="pane-col-label">response</div>
+              <div class="api-example">
+                <span class="comment"># Content-Type: image/svg+xml</span><br>
+                <span class="comment"># Animated industrial seal with CSS keyframes</span><br>
+                <span class="comment"># Certified → full color with level + score</span><br>
+                <span class="comment"># Not certified → grey "not certified" seal</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- /badge -->
+        <div class="api-pane" id="pane-badge">
+          <div class="api-pane-cols">
+            <div class="api-pane-col">
+              <div class="pane-col-label">request</div>
+              <div class="api-example">
+                <span class="comment"># shields.io-style flat badge</span><br>
+                <span class="kw">curl</span> https://api.skvil.com/badge/<span class="str">sha256:4a2f…c81e</span>.svg
+              </div>
+            </div>
+            <div class="api-pane-col">
+              <div class="pane-col-label">response</div>
+              <div class="api-example">
+                <span class="comment"># Content-Type: image/svg+xml</span><br>
+                <span class="comment"># [ skvil certified | V1 | score 91.0 ]</span><br>
+                <span class="comment"># Color based on score: green/yellow/red</span><br>
+                <span class="comment"># Unknown hash → grey "not certified"</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <a class="api-link" href="/llms-full.txt">{t('api.link')} <span>&rarr;</span></a>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ── CTA ── -->
+    <section class="reveal cta-section">
+      <div class="section-title">{t('cta.title')}</div>
+      <div class="section-desc">{t('cta.desc')}</div>
+      <div class="cta-buttons">
+        <a class="btn btn-primary" href="#how" set:html={t('cta.how')} />
+        <a class="btn btn-secondary" href="/llms-full.txt">
+          {t('cta.api')}
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <footer>
+    <div class="footer-links">
+      <a href="/llms-full.txt">{t('footer.api')}</a>
+      <a href="/health">{t('footer.health')}</a>
+      <a href="/privacy/">{t('footer.privacy')}</a>
+      <a href="/terms/">{t('footer.terms')}</a>
+    </div>
+    <p class="footer-meta">skvil 🦞 <span class="claw-mark">///</span> {t('footer.tagline')}</p>
+    <p class="footer-built">
+      {t('footer.built')}
+      <a href="https://arcanetwork.com.br" target="_blank" rel="noopener" class="arca-link">
+        <img src="/arca-network.svg" alt="Arca Network" class="arca-logo" width="16" height="13" />
+        Arca Network
+      </a>
+    </p>
+  </footer>
+</div>
+
+<script is:inline>
+  /* ── Grid follows mouse ── */
+  (function() {
+    var grid = document.querySelector('.grid-bg');
+    if (!grid) return;
+    document.addEventListener('mousemove', function(e) {
+      var x = ((e.clientX / window.innerWidth) * 100).toFixed(1);
+      var y = (((e.clientY + window.scrollY) / document.documentElement.scrollHeight) * 100).toFixed(1);
+      var mask = 'radial-gradient(ellipse 500px 500px at ' + x + '% ' + y + '%, black 0%, transparent 70%)';
+      grid.style.maskImage = mask;
+      grid.style.webkitMaskImage = mask;
+    });
+  })();
+
+  /* ── Flow pipeline popup + enterprise animation ── */
+  (function() {
+    var overlay = document.getElementById('flowOverlay');
+    var popup   = document.getElementById('flowPopup');
+    var header  = document.getElementById('flowPopupHeader');
+    var openBtn = document.getElementById('flowOpenBtn');
+    var closeBtn = document.getElementById('flowCloseBtn');
+    var stages  = document.querySelectorAll('.fp-stage');
+    var statusDot  = document.getElementById('fpStatusDot');
+    var statusText = document.getElementById('fpStatusText');
+    if (!overlay || !popup || !openBtn) return;
+
+    var animRunning = false, animFrame = 0, animId = null;
+    var LABELS = ['scanning...', 'hashing...', 'checking reputation...', 'risk analysis...', 'anchoring on-chain...', 'ready \u2713'];
+    var COLORS = ['#488BEF', '#488BEF', '#488BEF', '#488BEF', '#a78bfa', '#22c55e'];
+
+    function resetStages() {
+      stages.forEach(function(s) { s.classList.remove('fp-active', 'fp-done'); });
+      animFrame = 0;
+      if (statusDot && statusText) {
+        statusDot.style.background = '#488BEF';
+        statusDot.style.boxShadow = '0 0 8px #488BEF';
+        statusText.textContent = 'scanning...';
+        statusText.style.color = '#488BEF';
+      }
+    }
+
+    function animateStages() {
+      var STEP = 60;
+      var idx = Math.floor(animFrame / STEP);
+      if (idx >= stages.length) {
+        resetStages();
+        animFrame = 0;
+        setTimeout(function() { if (animRunning) animId = requestAnimationFrame(tick); }, 1500);
+        return;
+      }
+      var progress = (animFrame % STEP) / STEP;
+      if (progress < 0.05) {
+        stages.forEach(function(s, i) {
+          if (i < idx) { s.classList.remove('fp-active'); s.classList.add('fp-done'); }
+          else if (i === idx) { s.classList.add('fp-active'); s.classList.remove('fp-done'); }
+          else { s.classList.remove('fp-active', 'fp-done'); }
+        });
+        if (statusDot && statusText) {
+          statusDot.style.background = COLORS[idx];
+          statusDot.style.boxShadow = '0 0 8px ' + COLORS[idx];
+          statusText.textContent = LABELS[idx];
+          statusText.style.color = COLORS[idx];
+        }
+      }
+      animFrame++;
+      animId = requestAnimationFrame(tick);
+    }
+    function tick() { animateStages(); }
+
+    function startAnim() {
+      if (animRunning) return;
+      animRunning = true; resetStages();
+      setTimeout(function() { animId = requestAnimationFrame(tick); }, 400);
+    }
+    function stopAnim() {
+      animRunning = false;
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
+      resetStages();
+    }
+
+    function open() {
+      overlay.classList.add('open');
+      popup.style.left = ''; popup.style.top = '';
+      popup.style.position = ''; popup.style.margin = '';
+      document.body.style.overflow = 'hidden';
+      startAnim();
+    }
+    function close() {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+      stopAnim();
+    }
+
+    openBtn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) close();
+    });
+
+    /* Drag via header */
+    var dragging = false, startX, startY, origX, origY;
+    header.addEventListener('mousedown', function(e) {
+      if (e.target.closest('.flow-popup-close')) return;
+      dragging = true; startX = e.clientX; startY = e.clientY;
+      var rect = popup.getBoundingClientRect();
+      origX = rect.left; origY = rect.top;
+      popup.style.position = 'fixed';
+      popup.style.left = origX + 'px'; popup.style.top = origY + 'px';
+      popup.style.margin = '0'; popup.style.transition = 'none';
+      e.preventDefault();
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragging) return;
+      popup.style.left = (origX + e.clientX - startX) + 'px';
+      popup.style.top  = (origY + e.clientY - startY) + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+      if (!dragging) return; dragging = false; popup.style.transition = '';
+    });
+    header.addEventListener('touchstart', function(e) {
+      if (e.target.closest('.flow-popup-close')) return;
+      var t = e.touches[0]; dragging = true; startX = t.clientX; startY = t.clientY;
+      var rect = popup.getBoundingClientRect();
+      origX = rect.left; origY = rect.top;
+      popup.style.position = 'fixed';
+      popup.style.left = origX + 'px'; popup.style.top = origY + 'px';
+      popup.style.margin = '0'; popup.style.transition = 'none';
+    }, { passive: true });
+    document.addEventListener('touchmove', function(e) {
+      if (!dragging) return; var t = e.touches[0];
+      popup.style.left = (origX + t.clientX - startX) + 'px';
+      popup.style.top  = (origY + t.clientY - startY) + 'px';
+    }, { passive: true });
+    document.addEventListener('touchend', function() {
+      if (!dragging) return; dragging = false; popup.style.transition = '';
+    });
+  })();
+
+  /* ── Particles (25% claw red) ── */
+  (function() {
+    var c = document.getElementById('particles');
+    if (!c) return;
+    for (var i = 0; i < 30; i++) {
+      var p = document.createElement('div');
+      p.className = Math.random() < 0.25 ? 'particle claw' : 'particle';
+      p.style.left = (Math.random() * 100) + '%';
+      p.style.animationDuration = (5 + Math.random() * 7) + 's';
+      p.style.animationDelay = (Math.random() * 10) + 's';
+      p.style.width = (1 + Math.random() * 2) + 'px';
+      p.style.height = p.style.width;
+      c.appendChild(p);
+    }
+  })();
+
+  /* ── Terminal typewriter ── */
+  (function() {
+    var body = document.getElementById('termBody');
+    if (!body) return;
+
+    var lines = [
+      { text: '$ python3 skvil_kedavra_scan.py', cls: '' },
+      { text: 'skvil v0.3.0 \u2014 scanning installed skills\u2026', cls: 'muted' },
+      { text: 'discovered 3 skills across 2 platforms', cls: 'muted' },
+      { text: '', cls: '' },
+      { text: '<span class="safe">SAFE   </span> <span class="muted">web-scraper   </span> <span class="muted">score: 95  sha256:4a2f\u2026c81e</span>', html: true },
+      { text: '<span class="warn">CAUTION</span> <span class="muted">data-export   </span> <span class="muted">score: 68  sha256:b7d1\u20263fa9</span>', html: true },
+      { text: '<span class="danger">DANGER </span> <span class="muted">code-runner   </span> <span class="muted">score: 22  sha256:ff03\u2026a11b</span>', html: true },
+      { text: '', cls: '' },
+      { text: '<span class="info">finding:</span> <span class="muted">[reverse_shell]  main.py:14  severity: critical</span>', html: true },
+      { text: '<span class="info">finding:</span> <span class="muted">[obfuscation]    util.py:7   severity: high</span>', html: true },
+      { text: '', cls: '' },
+      { text: '<span class="safe">done.</span> <span class="muted">3 scanned \u00b7 1 flagged \u00b7 0 deps \u00b7 local mode</span>', html: true },
+    ];
+
+    var charSpeed = 28;
+    var cursorHtml = '<span class="term-cursor"></span>';
+
+    function typeLineText(el, text, cb) {
+      var i = 0;
+      function tick() {
+        if (i <= text.length) {
+          el.innerHTML = text.substring(0, i) + cursorHtml;
+          i++;
+          setTimeout(tick, charSpeed + Math.random() * 20);
+        } else {
+          el.innerHTML = text;
+          if (cb) cb();
+        }
+      }
+      tick();
+    }
+
+    function renderLines(cb) {
+      body.innerHTML = '';
+      var idx = 0;
+
+      function nextLine() {
+        if (idx >= lines.length) {
+          var last = body.lastElementChild;
+          if (last) last.innerHTML += cursorHtml;
+          if (cb) setTimeout(cb, 4000);
+          return;
+        }
+
+        var line = lines[idx];
+        var div = document.createElement('div');
+        div.style.minHeight = '1.9em';
+        body.appendChild(div);
+
+        if (line.text === '') {
+          div.innerHTML = '&nbsp;';
+          idx++;
+          setTimeout(nextLine, 100);
+        } else if (line.html) {
+          div.innerHTML = line.text;
+          div.style.opacity = '0';
+          div.style.transform = 'translateY(4px)';
+          div.style.transition = 'all 0.2s ease';
+          setTimeout(function() {
+            div.style.opacity = '1';
+            div.style.transform = 'translateY(0)';
+          }, 50);
+          idx++;
+          setTimeout(nextLine, 350);
+        } else {
+          typeLineText(div, line.text, function() {
+            idx++;
+            setTimeout(nextLine, 200);
+          });
+        }
+      }
+      nextLine();
+    }
+
+    function loop() {
+      renderLines(function() {
+        body.innerHTML = '';
+        setTimeout(loop, 500);
+      });
+    }
+
+    setTimeout(loop, 800);
+  })();
+
+  /* ── Chain pipeline popup ── */
+  (function() {
+    var overlay = document.getElementById('chainOverlay');
+    var popup   = document.getElementById('chainPopup');
+    var header  = document.getElementById('chainPopupHeader');
+    var openBtn = document.getElementById('chainOpenBtn');
+    var closeBtn = document.getElementById('chainCloseBtn');
+    if (!overlay || !popup || !openBtn) return;
+
+    function open() {
+      overlay.classList.add('open');
+      popup.style.left = ''; popup.style.top = '';
+      popup.style.position = ''; popup.style.margin = '';
+      document.body.style.overflow = 'hidden';
+    }
+    function close() {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    openBtn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) close();
+    });
+
+    /* Drag via header */
+    var dragging = false, startX, startY, origX, origY;
+    header.addEventListener('mousedown', function(e) {
+      if (e.target.closest('.chain-popup-close')) return;
+      dragging = true;
+      startX = e.clientX; startY = e.clientY;
+      var rect = popup.getBoundingClientRect();
+      origX = rect.left; origY = rect.top;
+      popup.style.position = 'fixed';
+      popup.style.left = origX + 'px';
+      popup.style.top = origY + 'px';
+      popup.style.margin = '0';
+      popup.style.transition = 'none';
+      e.preventDefault();
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragging) return;
+      popup.style.left = (origX + e.clientX - startX) + 'px';
+      popup.style.top  = (origY + e.clientY - startY) + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+      if (!dragging) return;
+      dragging = false; popup.style.transition = '';
+    });
+    header.addEventListener('touchstart', function(e) {
+      if (e.target.closest('.chain-popup-close')) return;
+      var t = e.touches[0];
+      dragging = true; startX = t.clientX; startY = t.clientY;
+      var rect = popup.getBoundingClientRect();
+      origX = rect.left; origY = rect.top;
+      popup.style.position = 'fixed';
+      popup.style.left = origX + 'px';
+      popup.style.top = origY + 'px';
+      popup.style.margin = '0';
+      popup.style.transition = 'none';
+    }, { passive: true });
+    document.addEventListener('touchmove', function(e) {
+      if (!dragging) return;
+      var t = e.touches[0];
+      popup.style.left = (origX + t.clientX - startX) + 'px';
+      popup.style.top  = (origY + t.clientY - startY) + 'px';
+    }, { passive: true });
+    document.addEventListener('touchend', function() {
+      if (!dragging) return;
+      dragging = false; popup.style.transition = '';
+    });
+  })();
+
+  /* ── On-chain record lookup ── */
+  (function() {
+    var form    = document.getElementById('chainSearch');
+    var input   = document.getElementById('chainInput');
+    var btn     = document.getElementById('chainBtn');
+    var empty   = document.getElementById('chainEmpty');
+    var results = document.getElementById('chainResults');
+    var footer  = document.getElementById('chainFooter');
+    if (!form || !input) return;
+
+    var API = 'https://api.skvil.com/verify/';
+    var HASH_RE = /^sha256:[a-f0-9]{64}$/;
+
+    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    function showResults(hash, data) {
+      var el = function(id) { return document.getElementById(id); };
+      var shortHash = hash.substring(0, 12) + '\u2026' + hash.substring(hash.length - 4);
+      el('crHash').textContent = hash;
+      var copyBtn = el('crHashCopy');
+      if (copyBtn) { copyBtn.onclick = function() { navigator.clipboard.writeText(hash); copyBtn.textContent = '\u2705'; setTimeout(function() { copyBtn.textContent = '\ud83d\udccb'; }, 1200); }; }
+
+      if (!data.known) {
+        el('crKnown').innerHTML = '<span style="color:var(--text-dim)">false</span>';
+        el('crReputation').textContent = '\u2014';
+        el('crScans').textContent = '\u2014';
+        el('crCert').textContent = 'none';
+        el('crScore').textContent = '\u2014';
+        el('crVerdict').textContent = '\u2014';
+        el('crMalicious').textContent = '\u2014';
+        el('crStatus').innerHTML = '<span style="color:var(--text-dim)">Not found</span>';
+        footer.innerHTML = '&#128269; This hash is not in our database yet. Scan a skill to register it.';
+      } else {
+        el('crKnown').innerHTML = '<span class="chain-verdict-clean">true</span>';
+        el('crReputation').innerHTML = '<span class="chain-num">' + esc(String(data.reputation_score)) + '</span>';
+        el('crScans').textContent = data.total_scans;
+        el('crCert').innerHTML = data.certification
+          ? '<span class="chain-num">' + esc(data.certification) + '</span>'
+          : '<span style="color:var(--text-dim)">none</span>';
+
+        if (data.crucible) {
+          el('crScore').innerHTML = '<span class="chain-num">' + esc(String(data.crucible.score)) + '</span>';
+          var vc = data.crucible.status;
+          var vcClass = vc === 'clean' ? 'chain-verdict-clean' : (vc === 'suspicious' ? 'style="color:var(--warn)"' : 'style="color:var(--danger)"');
+          el('crVerdict').innerHTML = vc === 'clean'
+            ? '<span class="chain-verdict-clean">' + esc(vc) + '</span>'
+            : '<span ' + vcClass + '>' + esc(vc) + '</span>';
+        } else {
+          el('crScore').innerHTML = '<span style="color:var(--text-dim)">pending</span>';
+          el('crVerdict').innerHTML = '<span style="color:var(--text-dim)">pending</span>';
+        }
+
+        el('crMalicious').innerHTML = data.confirmed_malicious
+          ? '<span style="color:var(--danger)">true</span>'
+          : '<span class="chain-verdict-clean">false</span>';
+
+        var certified = !!data.certification;
+        el('crStatus').innerHTML = certified
+          ? '<span class="chain-status-confirmed">&#10003; Certified</span>'
+          : '<span style="color:var(--text-dim)">&#10007; Not certified</span>';
+        footer.innerHTML = certified
+          ? '&#128274; Immutable \u2014 this record cannot be altered or deleted by anyone, including skvil.'
+          : '&#128269; This skill has been scanned but is not yet certified on-chain.';
+      }
+
+      empty.style.display = 'none';
+      results.style.display = '';
+      results.style.opacity = '0';
+      results.style.transform = 'translateY(6px)';
+      requestAnimationFrame(function() {
+        results.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        results.style.opacity = '1';
+        results.style.transform = 'translateY(0)';
+      });
+    }
+
+    function showError(msg) {
+      empty.style.display = '';
+      results.style.display = 'none';
+      empty.querySelector('span').textContent = msg;
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var hash = input.value.trim();
+      if (!HASH_RE.test(hash)) {
+        showError('Invalid format \u2014 expected sha256:<64 hex chars>');
+        return;
+      }
+      btn.textContent = 'Verifying\u2026';
+      btn.disabled = true;
+      input.disabled = true;
+
+      fetch(API + encodeURIComponent(hash))
+        .then(function(r) {
+          if (r.status === 422) return { known: false };
+          if (!r.ok) throw new Error('API error');
+          return r.json();
+        })
+        .then(function(data) {
+          showResults(hash, data);
+        })
+        .catch(function() {
+          showError('Could not reach API \u2014 try again later.');
+        })
+        .finally(function() {
+          btn.textContent = 'Verify';
+          btn.disabled = false;
+          input.disabled = false;
+        });
+    });
+  })();
+
+  /* ── Ecosystem: stats + certified skills pipeline + badge generator ── */
+  (function() {
+    var API_BASE = 'https://api.skvil.com';
+    var HASH_RE = /^sha256:[a-f0-9]{64}$/;
+
+    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    var LEVEL_COLORS = { V1: '#48EFC8', V2: '#488BEF', V3: '#22c55e', Gold: '#eab308' };
+
+    function scoreColor(s) { return s >= 80 ? '#22c55e' : (s >= 50 ? '#eab308' : '#ef4444'); }
+
+    function formatDate(dateStr) {
+      try {
+        var d = new Date(dateStr);
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch(e) { return dateStr; }
+    }
+
+    function makeConnector(idx, color) {
+      var pid = 'ep' + idx;
+      var gid = 'eg' + idx;
+      return '<div class="eco-connector">' +
+        '<svg width="40" height="20" viewBox="0 0 40 20" overflow="visible">' +
+        '<defs>' +
+        '<path id="' + pid + '" d="M 2 10 L 28 10"/>' +
+        '<linearGradient id="' + gid + '" x1="0%" y1="0%" x2="100%" y2="0%">' +
+        '<stop offset="0%" stop-color="' + color + '" stop-opacity="0.04"/>' +
+        '<stop offset="100%" stop-color="' + color + '" stop-opacity="0.55"/>' +
+        '</linearGradient>' +
+        '</defs>' +
+        '<path d="M 2 10 L 28 10" fill="none" stroke="url(#' + gid + ')" stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M 2 10 L 28 10" fill="none" stroke="' + color + '" stroke-width="1.2" stroke-opacity="0.55"/>' +
+        '<circle r="3" fill="' + color + '" opacity="0.85">' +
+        '<animateMotion dur="1.5s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#' + pid + '"/></animateMotion>' +
+        '</circle>' +
+        '<circle r="1.8" fill="' + color + '" opacity="0.45">' +
+        '<animateMotion dur="1.5s" begin="0.5s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#' + pid + '"/></animateMotion>' +
+        '</circle>' +
+        '<polygon points="28,4 40,10 28,16" fill="' + color + '" opacity="0.7"/>' +
+        '</svg>' +
+        '</div>';
+    }
+
+    function renderSkill(skill, index) {
+      var level = esc(skill.level || 'V1');
+      var levelLower = level.toLowerCase();
+      var color = LEVEL_COLORS[level] || '#48EFC8';
+      var name = esc(skill.name);
+      var hash = esc(skill.composite_hash);
+      var shortHash = hash.length > 20 ? hash.substring(0, 12) + '\u2026' + hash.substring(hash.length - 4) : hash;
+      var score = (skill.reputation_score || 0).toFixed(1);
+      var scansLabel = skill.total_scans === 1 ? '1 scan' : (skill.total_scans + ' scans');
+      var dateStr = formatDate(skill.certified_at);
+      var delay = (0.15 * index).toFixed(2);
+      var connIdx = index * 2;
+      var sealUrl = API_BASE + '/seal/' + encodeURIComponent(skill.composite_hash) + '.svg';
+
+      return '<div class="eco-skill-flow" style="transition-delay:' + delay + 's">' +
+
+        '<div class="eco-mini-card">' +
+          '<div class="eco-mini-label">skill</div>' +
+          '<div class="eco-mini-name">' + name + '</div>' +
+          '<div class="eco-mini-hash-wrap">' +
+            '<span class="eco-mini-meta eco-mini-hash-short">' + shortHash + '</span>' +
+            '<div class="eco-hash-tooltip">' +
+              '<code class="eco-hash-full">' + hash + '</code>' +
+              '<button class="eco-hash-copy" data-hash="' + hash + '" title="Copy hash">&#128203;</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="eco-mini-meta">' + esc(scansLabel) + ' &middot; ' + esc(dateStr) + '</div>' +
+        '</div>' +
+
+        makeConnector(connIdx, color) +
+
+        '<div class="eco-mini-card eco-mini-cert">' +
+          '<div class="eco-mini-label">certified</div>' +
+          '<span class="eco-level-pill ' + esc(levelLower) + '">' + level + '</span>' +
+          '<div class="eco-mini-score" style="color:' + scoreColor(skill.reputation_score) + '">' + esc(score) + '</div>' +
+        '</div>' +
+
+        makeConnector(connIdx + 1, color) +
+
+        '<div class="eco-mini-card eco-mini-badge-card eco-seal-card">' +
+          '<img src="' + esc(sealUrl) + '" alt="skvil certified seal" class="eco-seal-img" loading="lazy">' +
+          '<a href="#" class="eco-verify-btn" data-hash="' + hash + '">Verify</a>' +
+        '</div>' +
+
+      '</div>';
+    }
+
+    /* Stats */
+    var fallback = { total: 0, trusted: 0, critical: 0, certified: 0 };
+    function setStats(d) {
+      var map = { ecoTotal: d.total, ecoTrusted: d.trusted, ecoCritical: d.critical, ecoCertified: d.certified };
+      Object.keys(map).forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = map[id];
+      });
+    }
+
+    /* Certified skills */
+    var list = document.getElementById('ecoSkillList');
+    var emptyEl = document.getElementById('ecoEmpty');
+
+    function renderSkills(skills) {
+      if (!list) return;
+      if (!skills || skills.length === 0) {
+        list.innerHTML = '';
+        if (emptyEl) emptyEl.style.display = '';
+        return;
+      }
+      if (emptyEl) emptyEl.style.display = 'none';
+      var html = '';
+      for (var i = 0; i < skills.length; i++) {
+        html += renderSkill(skills[i], i);
+      }
+      list.innerHTML = html;
+    }
+
+    /* Fetch data */
+    try {
+      fetch(API_BASE + '/stats')
+        .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(setStats)
+        .catch(function() { setStats(fallback); });
+    } catch(e) { setStats(fallback); }
+
+    try {
+      fetch(API_BASE + '/certified')
+        .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(renderSkills)
+        .catch(function() { renderSkills([]); });
+    } catch(e) { renderSkills([]); }
+
+    /* Copy hash from tooltip */
+    if (list) list.addEventListener('click', function(e) {
+      var btn = e.target.closest('.eco-hash-copy');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var h = btn.getAttribute('data-hash');
+      if (!h) return;
+      navigator.clipboard.writeText(h).then(function() {
+        btn.textContent = '\u2713';
+        setTimeout(function() { btn.textContent = '\ud83d\udccb'; }, 1200);
+      });
+    });
+
+    /* Verify link → auto-scroll, open popup, fill hash, submit */
+    if (list) list.addEventListener('click', function(e) {
+      var link = e.target.closest('.eco-verify-btn');
+      if (!link) return;
+      e.preventDefault();
+      var hash = link.getAttribute('data-hash');
+      if (!hash) return;
+
+      var onchainSection = document.getElementById('onchain');
+      var chainOverlay = document.getElementById('chainOverlay');
+      var chainPopup = document.getElementById('chainPopup');
+      var chainInput = document.getElementById('chainInput');
+      var chainSearch = document.getElementById('chainSearch');
+      if (!onchainSection || !chainOverlay || !chainInput || !chainSearch) return;
+
+      // Step 1: smooth scroll to onchain section
+      onchainSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Step 2: open popup after scroll settles
+      setTimeout(function() {
+        chainOverlay.classList.add('open');
+        if (chainPopup) {
+          chainPopup.style.left = ''; chainPopup.style.top = '';
+          chainPopup.style.position = ''; chainPopup.style.margin = '';
+        }
+        document.body.style.overflow = 'hidden';
+      }, 600);
+
+      // Step 3: type hash character by character
+      setTimeout(function() {
+        chainInput.value = '';
+        chainInput.focus();
+        var idx = 0;
+        var typeInterval = setInterval(function() {
+          if (idx < hash.length) {
+            chainInput.value += hash[idx];
+            idx++;
+          } else {
+            clearInterval(typeInterval);
+            // Step 4: auto-submit after a brief pause
+            setTimeout(function() {
+              chainSearch.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            }, 400);
+          }
+        }, 12);
+      }, 1000);
+    });
+
+    /* Badge generator */
+    var badgeForm = document.getElementById('badgeForm');
+    var badgeInput = document.getElementById('badgeInput');
+    var badgeBtn = document.getElementById('badgeBtn');
+    var badgeOutput = document.getElementById('badgeOutput');
+    var sealPreview = document.getElementById('sealPreview');
+    var badgePreview = document.getElementById('badgePreview');
+    var sealMd = document.getElementById('sealMd');
+    var badgeMd = document.getElementById('badgeMd');
+    var sealHtml = document.getElementById('sealHtml');
+    var badgeHtml = document.getElementById('badgeHtml');
+
+    if (badgeForm) {
+      badgeForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var hash = badgeInput.value.trim();
+        if (!HASH_RE.test(hash)) {
+          badgeInput.style.borderColor = 'var(--danger)';
+          setTimeout(function() { badgeInput.style.borderColor = ''; }, 1500);
+          return;
+        }
+        var enc = encodeURIComponent(hash);
+        var badgeUrl = API_BASE + '/badge/' + enc + '.svg';
+        var sealUrl = API_BASE + '/seal/' + enc + '.svg';
+        sealPreview.src = sealUrl;
+        badgePreview.src = badgeUrl;
+        sealMd.textContent = '[![skvil certified](' + sealUrl + ')](https://skvil.com)';
+        badgeMd.textContent = '[![skvil badge](' + badgeUrl + ')](https://skvil.com)';
+        sealHtml.textContent = '<a href="https://skvil.com"><img src="' + sealUrl + '" alt="skvil certified" /></a>';
+        badgeHtml.textContent = '<a href="https://skvil.com"><img src="' + badgeUrl + '" alt="skvil badge" /></a>';
+        badgeOutput.style.display = '';
+        badgeOutput.style.opacity = '0';
+        badgeOutput.style.transform = 'translateY(8px)';
+        requestAnimationFrame(function() {
+          badgeOutput.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+          badgeOutput.style.opacity = '1';
+          badgeOutput.style.transform = 'translateY(0)';
+        });
+      });
+    }
+
+    /* Copy buttons */
+    document.querySelectorAll('.badge-gen-copy').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var target = document.getElementById(btn.getAttribute('data-target'));
+        if (!target) return;
+        var text = target.textContent;
+        navigator.clipboard.writeText(text).then(function() {
+          var orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = orig;
+            btn.classList.remove('copied');
+          }, 1500);
+        });
+      });
+    });
+  })();
+
+  /* ── Catalog popup ── */
+  (function() {
+    var API_BASE = 'https://api.skvil.com';
+    var overlay = document.getElementById('catalogOverlay');
+    var popup = document.getElementById('catalogPopup');
+    var header = document.getElementById('catalogPopupHeader');
+    var openBtn = document.getElementById('catalogOpenBtn');
+    var closeBtn = document.getElementById('catalogCloseBtn');
+    var grid = document.getElementById('catalogGrid');
+    var loadingEl = document.getElementById('catalogLoading');
+    var emptyEl = document.getElementById('catalogEmpty');
+    var installOverlay = document.getElementById('installOverlay');
+    var installPrompt = document.getElementById('installPrompt');
+    var installCloseBtn = document.getElementById('installCloseBtn');
+    var installCopyBtn = document.getElementById('installCopyBtn');
+    if (!overlay || !popup || !openBtn) return;
+
+    var LEVEL_COLORS = { V1: '#48EFC8', V2: '#488BEF', V3: '#22c55e', Gold: '#eab308' };
+    var loaded = false;
+    var allSkills = [];
+
+    // Filter elements
+    var filtersEl = document.getElementById('catalogFilters');
+    var searchInput = document.getElementById('catalogSearch');
+    var levelSelect = document.getElementById('catalogLevel');
+    var providerSelect = document.getElementById('catalogProvider');
+    var agentSelect = document.getElementById('catalogAgent');
+    var countEl = document.getElementById('catalogCount');
+
+    // i18n labels from data attributes
+    var L = {
+      scans: grid.getAttribute('data-l-scans') || 'scans',
+      files: grid.getAttribute('data-l-files') || 'files',
+      by: grid.getAttribute('data-l-by') || 'by',
+      install: grid.getAttribute('data-l-install') || 'Install',
+      fallback: grid.getAttribute('data-l-fallback') || 'This skill has no install URL.',
+      skillsLabel: countEl ? (countEl.getAttribute('data-l') || 'skills') : 'skills'
+    };
+
+    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function scoreColor(s) { return s >= 80 ? '#22c55e' : (s >= 50 ? '#eab308' : '#ef4444'); }
+
+    function providerIcon(p) {
+      if (p === 'github') return '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="color:var(--text-muted);vertical-align:-2px"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>';
+      if (p === 'gitlab') return '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="color:#e24329;vertical-align:-2px"><path d="M12 21.35L1.77 14.26a.5.5 0 01-.18-.56l1.22-3.76 2.45-7.5a.25.25 0 01.48 0l2.44 7.5h7.64l2.44-7.5a.25.25 0 01.48 0l2.45 7.5 1.22 3.76a.5.5 0 01-.18.56L12 21.35z"/></svg>';
+      if (p === 'clawhub') return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--claw);vertical-align:-2px"><path d="M6 3l-3 8h6l-1 10 10-14h-6l2-4z"/></svg>';
+      return '';
+    }
+
+    function renderCard(skill) {
+      var level = esc(skill.level || 'V1');
+      var levelLower = level.toLowerCase();
+      var name = esc(skill.name);
+      var score = (skill.reputation_score || 0).toFixed(1);
+      var badgeUrl = API_BASE + '/badge/' + encodeURIComponent(skill.composite_hash) + '.svg';
+      var provider = skill.provider ? providerIcon(skill.provider) : '';
+      var agentLabel = skill.agent ? '<span class="catalog-agent">' + esc(skill.agent) + '</span>' : '';
+      var author = skill.author ? '<span class="catalog-meta">' + esc(L.by) + ' ' + esc(skill.author) + '</span>' : '';
+      var version = skill.version ? '<span class="catalog-meta">v' + esc(skill.version) + '</span>' : '';
+      var desc = skill.description ? '<p class="catalog-desc">' + esc(skill.description) + '</p>' : '';
+      var scansLabel = skill.total_scans + ' ' + esc(L.scans);
+      var filesLabel = skill.file_count + ' ' + esc(L.files);
+
+      return '<div class="catalog-card">' +
+        '<div class="catalog-card-top">' +
+          '<div class="catalog-card-name">' + name + '</div>' +
+          '<span class="eco-level-pill ' + esc(levelLower) + '">' + level + '</span>' +
+        '</div>' +
+        '<div class="catalog-card-score" style="color:' + scoreColor(skill.reputation_score) + '">' + esc(score) + '</div>' +
+        desc +
+        '<div class="catalog-card-meta">' +
+          (provider ? '<span class="catalog-provider">' + provider + '</span>' : '') +
+          agentLabel +
+          author +
+          version +
+        '</div>' +
+        '<div class="catalog-card-stats">' +
+          '<span>' + esc(scansLabel) + '</span>' +
+          '<span>' + esc(filesLabel) + '</span>' +
+        '</div>' +
+        '<img src="' + esc(badgeUrl) + '" alt="skvil badge" class="catalog-badge-img" height="20" loading="lazy">' +
+        '<button class="catalog-install-btn" data-url="' + esc(skill.skill_url || '') + '" data-name="' + name + '">' + esc(L.install) + '</button>' +
+      '</div>';
+    }
+
+    function populateAgentFilter(skills) {
+      var agents = {};
+      for (var i = 0; i < skills.length; i++) {
+        if (skills[i].agent) agents[skills[i].agent] = true;
+      }
+      var sorted = Object.keys(agents).sort();
+      for (var j = 0; j < sorted.length; j++) {
+        var opt = document.createElement('option');
+        opt.value = sorted[j];
+        opt.textContent = sorted[j];
+        agentSelect.appendChild(opt);
+      }
+    }
+
+    function applyFilters() {
+      var q = (searchInput.value || '').toLowerCase().trim();
+      var level = levelSelect.value;
+      var provider = providerSelect.value;
+      var agent = agentSelect.value;
+
+      var filtered = allSkills.filter(function(s) {
+        if (q && (s.name || '').toLowerCase().indexOf(q) === -1 &&
+            (s.description || '').toLowerCase().indexOf(q) === -1 &&
+            (s.author || '').toLowerCase().indexOf(q) === -1) return false;
+        if (level && (s.level || '') !== level) return false;
+        if (provider && (s.provider || '') !== provider) return false;
+        if (agent && (s.agent || '') !== agent) return false;
+        return true;
+      });
+
+      if (countEl) countEl.textContent = filtered.length + ' / ' + allSkills.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyEl.style.display = '';
+        return;
+      }
+      emptyEl.style.display = 'none';
+      var html = '';
+      for (var i = 0; i < filtered.length; i++) html += renderCard(filtered[i]);
+      grid.innerHTML = html;
+    }
+
+    // Debounced search
+    var searchTimer;
+    if (searchInput) searchInput.addEventListener('input', function() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(applyFilters, 200);
+    });
+    if (levelSelect) levelSelect.addEventListener('change', applyFilters);
+    if (providerSelect) providerSelect.addEventListener('change', applyFilters);
+    if (agentSelect) agentSelect.addEventListener('change', applyFilters);
+
+    function loadCatalog() {
+      if (loaded) return;
+      loadingEl.style.display = '';
+      emptyEl.style.display = 'none';
+      grid.innerHTML = '';
+
+      fetch(API_BASE + '/catalog')
+        .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function(skills) {
+          loaded = true;
+          loadingEl.style.display = 'none';
+          if (!skills || skills.length === 0) {
+            emptyEl.style.display = '';
+            return;
+          }
+          allSkills = skills;
+          if (filtersEl) filtersEl.style.display = '';
+          populateAgentFilter(skills);
+          if (countEl) countEl.textContent = skills.length + ' / ' + skills.length;
+          var html = '';
+          for (var i = 0; i < skills.length; i++) html += renderCard(skills[i]);
+          grid.innerHTML = html;
+        })
+        .catch(function() {
+          loadingEl.style.display = 'none';
+          emptyEl.style.display = '';
+        });
+    }
+
+    function openCatalog() {
+      overlay.classList.add('open');
+      popup.style.left = ''; popup.style.top = '';
+      popup.style.position = ''; popup.style.margin = '';
+      document.body.style.overflow = 'hidden';
+      loadCatalog();
+    }
+    function closeCatalog() {
+      overlay.classList.remove('open');
+      if (!installOverlay.classList.contains('open')) document.body.style.overflow = '';
+    }
+
+    openBtn.addEventListener('click', openCatalog);
+    closeBtn.addEventListener('click', closeCatalog);
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) closeCatalog(); });
+
+    /* Install sub-popup */
+    grid.addEventListener('click', function(e) {
+      var btn = e.target.closest('.catalog-install-btn');
+      if (!btn) return;
+      var url = btn.getAttribute('data-url');
+      var name = btn.getAttribute('data-name');
+      if (url) {
+        installPrompt.textContent = 'Read ' + url + ' and follow the instructions to install ' + name;
+      } else {
+        installPrompt.textContent = L.fallback;
+      }
+      installOverlay.classList.add('open');
+    });
+    installCloseBtn.addEventListener('click', function() {
+      installOverlay.classList.remove('open');
+    });
+    installOverlay.addEventListener('click', function(e) {
+      if (e.target === installOverlay) installOverlay.classList.remove('open');
+    });
+    installCopyBtn.addEventListener('click', function() {
+      var text = installPrompt.textContent;
+      navigator.clipboard.writeText(text).then(function() {
+        var orig = installCopyBtn.textContent;
+        installCopyBtn.textContent = installCopyBtn.getAttribute('data-copied') || 'Copied!';
+        installCopyBtn.classList.add('copied');
+        setTimeout(function() {
+          installCopyBtn.textContent = orig;
+          installCopyBtn.classList.remove('copied');
+        }, 1500);
+      });
+    });
+
+    /* Escape closes both */
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Escape') return;
+      if (installOverlay.classList.contains('open')) { installOverlay.classList.remove('open'); return; }
+      if (overlay.classList.contains('open')) closeCatalog();
+    });
+
+    /* Drag via header */
+    var dragging = false, startX, startY, origX, origY;
+    header.addEventListener('mousedown', function(e) {
+      if (e.target.closest('.catalog-popup-close')) return;
+      dragging = true; startX = e.clientX; startY = e.clientY;
+      var rect = popup.getBoundingClientRect();
+      origX = rect.left; origY = rect.top;
+      popup.style.position = 'fixed';
+      popup.style.left = origX + 'px'; popup.style.top = origY + 'px';
+      popup.style.margin = '0'; popup.style.transition = 'none';
+      e.preventDefault();
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragging) return;
+      popup.style.left = (origX + e.clientX - startX) + 'px';
+      popup.style.top  = (origY + e.clientY - startY) + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+      if (!dragging) return; dragging = false; popup.style.transition = '';
+    });
+    header.addEventListener('touchstart', function(e) {
+      if (e.target.closest('.catalog-popup-close')) return;
+      var t = e.touches[0]; dragging = true; startX = t.clientX; startY = t.clientY;
+      var rect = popup.getBoundingClientRect();
+      origX = rect.left; origY = rect.top;
+      popup.style.position = 'fixed';
+      popup.style.left = origX + 'px'; popup.style.top = origY + 'px';
+      popup.style.margin = '0'; popup.style.transition = 'none';
+    }, { passive: true });
+    document.addEventListener('touchmove', function(e) {
+      if (!dragging) return; var t = e.touches[0];
+      popup.style.left = (origX + t.clientX - startX) + 'px';
+      popup.style.top  = (origY + t.clientY - startY) + 'px';
+    }, { passive: true });
+    document.addEventListener('touchend', function() {
+      if (!dragging) return; dragging = false; popup.style.transition = '';
+    });
+  })();
+
+  /* ── Scroll reveal ── */
+  (function() {
+    var elements = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach(function(el) { el.classList.add('visible'); });
+      return;
+    }
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    elements.forEach(function(el) { observer.observe(el); });
+  })();
+
+  /* ── Counter animation ── */
+  (function() {
+    var counters = document.querySelectorAll('.trust-number[data-target]');
+    if (!('IntersectionObserver' in window)) {
+      counters.forEach(function(c) {
+        var t = parseInt(c.getAttribute('data-target'));
+        c.textContent = t === 30 ? '30+' : (t === 100 ? '100%' : t);
+      });
+      return;
+    }
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        var target = parseInt(el.getAttribute('data-target'));
+        var suffix = target === 30 ? '+' : (target === 100 ? '%' : '');
+        var duration = 1200;
+        var start = performance.now();
+        function tick(now) {
+          var progress = Math.min((now - start) / duration, 1);
+          var ease = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(target * ease) + suffix;
+          if (progress < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        observer.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(function(c) { observer.observe(c); });
+  })();
+
+  /* ── Back to top ── */
+  (function() {
+    var btn = document.getElementById('backToTop');
+    if (!btn) return;
+    window.addEventListener('scroll', function() {
+      btn.classList.toggle('visible', window.scrollY > 400);
+    }, { passive: true });
+  })();
+
+  /* ── API tab switcher ── */
+  function switchApiTab(name) {
+    document.querySelectorAll('.api-ref-row[data-tab-target]').forEach(function(r) {
+      r.classList.toggle('active', r.dataset.tabTarget === name);
+    });
+    document.querySelectorAll('.api-pane').forEach(function(p) {
+      p.classList.toggle('active', p.id === 'pane-' + name);
+    });
+  }
+
+
+  /* ── Hero flip card — auto-flip when idle ── */
+  (function() {
+    var wrapper = document.querySelector('.hero-flip-wrapper');
+    var card    = document.getElementById('heroFlip');
+    if (!card || !wrapper) return;
+
+    var hovered = false;
+    var timer   = null;
+
+    wrapper.addEventListener('mouseenter', function() {
+      hovered = true;
+      clearTimeout(timer);
+    });
+    wrapper.addEventListener('mouseleave', function() {
+      hovered = false;
+      schedule();
+    });
+
+    function activeToggle() {
+      var flipped = card.classList.contains('is-flipped');
+      return card.querySelector(
+        flipped ? '.hero-flip-back .flip-toggle' : '.hero-flip-front .flip-toggle'
+      );
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(function() {
+        if (hovered) return;
+        var btn = activeToggle();
+        if (!btn) return;
+        btn.classList.add('flip-toggle-blink');
+        setTimeout(function() {
+          btn.classList.remove('flip-toggle-blink');
+          if (!hovered) {
+            card.classList.toggle('is-flipped');
+            schedule();
+          }
+        }, 580);
+      }, 2000);
+    }
+
+    schedule();
+  })();
+</script>

@@ -1,0 +1,327 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: astral-sh/ruff-action@146cd51f235777a9bc491eead18e0d5a4b05406a # v3
+        with:
+          args: check
+      - uses: astral-sh/ruff-action@146cd51f235777a9bc491eead18e0d5a4b05406a # v3
+        with:
+          args: format --check
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Check Python syntax
+        run: python -m py_compile $(find . -name "*.py" -not -path "./.git/*" -not -path "*__pycache__*")
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r backend/requirements-dev.txt
+      - name: Run backend tests
+        env:
+          SKVIL_KEDAVRA_ADMIN_SECRET: test-ci-secret
+        run: python -m pytest backend/tests/ -v
+      - name: Run skill tests
+        run: python -m pytest skill_tests/ -v
+
+  build-and-deploy:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Notify deploy started
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          python3 << 'PYEOF'
+          import json, subprocess, os
+          repo   = os.environ.get('GITHUB_REPOSITORY', 'Skvil-IA/skvil-kedavra')
+          sha    = os.environ.get('GITHUB_SHA', '')
+          run_id = os.environ.get('GITHUB_RUN_ID', '')
+          actor  = os.environ.get('GITHUB_ACTOR', '?')
+          msg    = os.environ['COMMIT_MSG'].split('\n')[0][:100]
+          run_url    = f'https://github.com/{repo}/actions/runs/{run_id}'
+          commit_url = f'https://github.com/{repo}/commit/{sha}'
+          payload = {
+              'embeds': [{
+                  'title': '🚀 Deploy iniciado — Skvil',
+                  'description': f'`{msg}`',
+                  'color': 16098851,
+                  'fields': [
+                      {'name': '✅ Lint + Tests', 'value': 'Passaram', 'inline': True},
+                      {'name': 'Commit', 'value': f'[`{sha[:7]}`]({commit_url})', 'inline': True},
+                      {'name': 'Por', 'value': actor, 'inline': True},
+                      {'name': '🔗 Pipeline', 'value': f'[Acompanhar →]({run_url})', 'inline': False},
+                  ],
+                  'footer': {'text': 'skvil.com'},
+              }]
+          }
+          subprocess.run(['curl', '-sf', '-X', 'POST', os.environ['DISCORD_WEBHOOK'],
+                          '-H', 'Content-Type: application/json',
+                          '-d', json.dumps(payload)])
+          PYEOF
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3 # v2
+        with:
+          bun-version: "1.2"
+
+      - name: Build frontend
+        run: cd frontend && bun install && bun run build
+
+      - name: Login to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build image
+        run: |
+          docker build \
+            -t ghcr.io/skvil-ia/skvil-kedavra:${{ github.sha }} \
+            -t ghcr.io/skvil-ia/skvil-kedavra:latest \
+            ./backend
+
+      - name: Test container boots
+        run: |
+          docker run -d --name pre-deploy-test \
+            -p 8000:8000 \
+            -e SKVIL_KEDAVRA_ADMIN_SECRET=ci-test \
+            ghcr.io/skvil-ia/skvil-kedavra:${{ github.sha }}
+          sleep 5
+          curl -sf http://localhost:8000/health
+          docker stop pre-deploy-test && docker rm pre-deploy-test
+
+      - name: Push image to GHCR
+        run: |
+          docker push ghcr.io/skvil-ia/skvil-kedavra:latest
+          docker push ghcr.io/skvil-ia/skvil-kedavra:${{ github.sha }}
+
+      - name: Prune old GHCR images
+        uses: actions/delete-package-versions@25ad4af5be03aef10e0b3376b248688b7a44c40b # v5
+        with:
+          package-name: skvil-kedavra
+          package-type: container
+          min-versions-to-keep: 5
+          delete-only-untagged-versions: true
+
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: root
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: GH_TOKEN
+          script: |
+            echo "$GH_TOKEN" | docker login ghcr.io -u github-actions --password-stdin
+            docker pull ghcr.io/skvil-ia/skvil-kedavra:latest
+
+            # Pre-warm: start new image on port 8001 while old container still serves traffic.
+            # This verifies the new image is healthy before taking down the running container,
+            # and caches the layers so the final start on port 8000 is near-instant (INFRA-02).
+            docker rm -f skvil-kedavra-api-next 2>/dev/null || true
+            docker run -d \
+              --name skvil-kedavra-api-next \
+              --restart no \
+              -p 127.0.0.1:8001:8000 \
+              -v /opt/skvil-kedavra/data:/app/data \
+              --env-file /opt/skvil-kedavra/.env \
+              -e PYTHONUNBUFFERED=1 \
+              --memory 512m \
+              --cpus 1.0 \
+              --log-driver json-file \
+              --log-opt max-size=10m \
+              --log-opt max-file=3 \
+              ghcr.io/skvil-ia/skvil-kedavra:latest
+            for i in $(seq 1 15); do
+              curl -sf http://localhost:8001/health && break
+              [ "$i" -eq 15 ] && { echo "Pre-warm health check failed"; docker rm -f skvil-kedavra-api-next; exit 1; }
+              echo "Pre-warm attempt $i/15 failed, retrying in 2s..."
+              sleep 2
+            done
+
+            # Swap: stop pre-warm, stop old, start new on port 8000 (image already cached)
+            docker stop skvil-kedavra-api-next && docker rm skvil-kedavra-api-next
+            docker stop skvil-kedavra-api || true
+            docker rm skvil-kedavra-api || true
+            docker run -d \
+              --name skvil-kedavra-api \
+              --restart unless-stopped \
+              -p 127.0.0.1:8000:8000 \
+              -v /opt/skvil-kedavra/data:/app/data \
+              --env-file /opt/skvil-kedavra/.env \
+              -e PYTHONUNBUFFERED=1 \
+              --memory 512m \
+              --cpus 1.0 \
+              --log-driver json-file \
+              --log-opt max-size=10m \
+              --log-opt max-file=3 \
+              ghcr.io/skvil-ia/skvil-kedavra:latest
+            docker image prune -f
+            docker logout ghcr.io
+            for i in $(seq 1 10); do
+              curl -sf http://localhost:8000/health && break
+              [ "$i" -eq 10 ] && { echo "Health check failed after 20s"; exit 1; }
+              echo "Attempt $i/10 failed, retrying in 2s..."
+              sleep 2
+            done
+
+      - name: Deploy frontend
+        # strip_components: 2 removes "frontend/dist/" prefix so files land at /var/www/skvil-kedavra/
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: root
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: "frontend/dist/"
+          target: /var/www/skvil-kedavra
+          strip_components: 2
+
+      - name: Deploy API landing page
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: root
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: "deploy/api-landing.html"
+          target: /tmp/skvil-kedavra-deploy
+          strip_components: 1
+
+      - name: Update nginx config
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: root
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: "deploy/nginx.conf"
+          target: /tmp/skvil-kedavra-deploy
+          strip_components: 1
+
+      - name: Apply nginx config
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: root
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            mkdir -p /var/www/skvil-kedavra-api
+            cp /tmp/skvil-kedavra-deploy/api-landing.html /var/www/skvil-kedavra-api/index.html
+            sed 's/{{DOMAIN}}/skvil.com/g' /tmp/skvil-kedavra-deploy/nginx.conf > /etc/nginx/sites-available/skvil-kedavra
+            nginx -t && systemctl reload nginx
+
+  smoke-test:
+    needs: build-and-deploy
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - name: Wait for deploy to stabilize
+        run: sleep 10
+      - name: Run smoke tests
+        env:
+          SKVIL_KEDAVRA_BASE_URL: https://skvil.com
+          SKVIL_KEDAVRA_API_URL: https://api.skvil.com
+          SKVIL_KEDAVRA_ADMIN_SECRET: ${{ secrets.SKVIL_KEDAVRA_ADMIN_SECRET }}
+        run: bash smoke_test.sh
+
+  notify:
+    needs: [lint, test, build-and-deploy, smoke-test]
+    if: github.event_name == 'push' && always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify result
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          LINT_RESULT: ${{ needs.lint.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+          BUILD_RESULT: ${{ needs.build-and-deploy.result }}
+          SMOKE_RESULT: ${{ needs.smoke-test.result }}
+        run: |
+          python3 << 'PYEOF'
+          import json, subprocess, os
+
+          def emoji(r):
+              return {'success': '✅', 'failure': '❌', 'skipped': '—', 'cancelled': '🚫'}.get(r, '❓')
+
+          lint  = os.environ['LINT_RESULT']
+          test  = os.environ['TEST_RESULT']
+          build = os.environ['BUILD_RESULT']
+          smoke = os.environ['SMOKE_RESULT']
+
+          repo   = os.environ.get('GITHUB_REPOSITORY', 'Skvil-IA/skvil-kedavra')
+          sha    = os.environ.get('GITHUB_SHA', '')
+          run_id = os.environ.get('GITHUB_RUN_ID', '')
+          actor  = os.environ.get('GITHUB_ACTOR', '?')
+          msg    = os.environ['COMMIT_MSG'].split('\n')[0][:100]
+
+          run_url    = f'https://github.com/{repo}/actions/runs/{run_id}'
+          commit_url = f'https://github.com/{repo}/commit/{sha}'
+
+          failed = [j for j, r in [('lint', lint), ('tests', test), ('build', build), ('smoke', smoke)]
+                    if r == 'failure']
+
+          pipeline = (f'Lint {emoji(lint)}  Tests {emoji(test)}  '
+                      f'Build {emoji(build)}  Smoke {emoji(smoke)}')
+
+          if not failed:
+              title = '✅ Deploy concluído — Skvil'
+              color = 3066993
+          else:
+              title = f'❌ Deploy falhou — Skvil ({", ".join(failed)})'
+              color = 15158332
+
+          fields = [
+              {'name': '📋 Pipeline', 'value': pipeline, 'inline': False},
+              {'name': 'Commit', 'value': f'[`{sha[:7]}`]({commit_url})', 'inline': True},
+              {'name': 'Por',    'value': actor, 'inline': True},
+              {'name': '🔗 Logs', 'value': f'[Ver Actions →]({run_url})', 'inline': True},
+          ]
+          if not failed:
+              fields.append({'name': '🌐 Sites',
+                              'value': '[skvil.com](https://skvil.com)  ·  [api.skvil.com/health](https://api.skvil.com/health)',
+                              'inline': False})
+
+          payload = {
+              'embeds': [{
+                  'title': title,
+                  'description': f'`{msg}`',
+                  'color': color,
+                  'fields': fields,
+                  'footer': {'text': 'skvil.com'},
+              }]
+          }
+          subprocess.run(['curl', '-sf', '-X', 'POST', os.environ['DISCORD_WEBHOOK'],
+                          '-H', 'Content-Type: application/json',
+                          '-d', json.dumps(payload)])
+          PYEOF

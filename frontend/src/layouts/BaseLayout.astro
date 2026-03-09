@@ -1,0 +1,90 @@
+---
+import '../styles/global.css'
+import { getHtmlLang } from '../i18n/utils'
+import type { Lang } from '../i18n/ui'
+
+interface Props {
+  title: string
+  description?: string
+  robots?: string
+  canonical?: string
+  bodyClass?: string
+  ogTitle?: string
+  ogDescription?: string
+  ogImage?: string
+  twitterTitle?: string
+  twitterDescription?: string
+  lang?: Lang
+  alternates?: Array<{ lang: string; href: string }>
+}
+
+const {
+  title,
+  description,
+  robots = 'index, follow',
+  canonical,
+  bodyClass = '',
+  ogTitle,
+  ogDescription,
+  ogImage,
+  twitterTitle,
+  twitterDescription,
+  lang = 'en',
+  alternates,
+} = Astro.props
+
+const htmlLang = getHtmlLang(lang)
+---
+
+<!DOCTYPE html>
+<html lang={htmlLang}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content={robots}>
+  <title>{title}</title>
+  {description && <meta name="description" content={description}>}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Skvil">
+  {ogTitle && <meta property="og:title" content={ogTitle}>}
+  {ogDescription && <meta property="og:description" content={ogDescription}>}
+  {ogImage && <meta property="og:image" content={ogImage}>}
+  {canonical && <meta property="og:url" content={canonical}>}
+  {twitterTitle && <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'}>}
+  {twitterTitle && <meta name="twitter:title" content={twitterTitle}>}
+  {twitterDescription && <meta name="twitter:description" content={twitterDescription}>}
+  {ogImage && <meta name="twitter:image" content={ogImage}>}
+  {canonical && <link rel="canonical" href={canonical}>}
+  {alternates && alternates.map(alt => (
+    <link rel="alternate" hreflang={alt.lang} href={alt.href} />
+  ))}
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script is:inline define:vars={{ lang }}>
+    // Auto-detect PT-BR browser and redirect; respect manual choice
+    (function() {
+      var PREF_KEY = 'skvil-lang';
+      var pref = null;
+      try { pref = localStorage.getItem(PREF_KEY); } catch(e) {}
+      // If user manually chose a language, don't redirect
+      if (pref) return;
+      // Only redirect from EN → PT-BR (avoid redirect loops)
+      if (lang !== 'en') return;
+      // Check browser language
+      var bl = (navigator.language || '').toLowerCase();
+      var langs = (navigator.languages || []).map(function(l) { return l.toLowerCase(); });
+      var isPt = bl.startsWith('pt') || langs.some(function(l) { return l.startsWith('pt'); });
+      if (isPt) {
+        // Save auto-detected preference so we don't redirect every time
+        try { localStorage.setItem(PREF_KEY, 'pt-br'); } catch(e) {}
+        window.location.replace('/pt-br/');
+      }
+    })();
+  </script>
+</head>
+<body class={bodyClass}>
+  <slot />
+</body>
+</html>

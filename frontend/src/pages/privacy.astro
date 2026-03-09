@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Privacy Policy — Skvil"
+  description="Skvil Privacy Policy — what data we collect and how we use it."
+  canonical="https://skvil.com/privacy/"
+>
+  <div class="grid-bg"></div>
+  <div class="glow-top-sm"></div>
+
+  <div class="doc-page">
+    <nav>
+      <a class="nav-logo" href="/">skvil</a>
+      <a class="nav-back" href="/">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back
+      </a>
+    </nav>
+
+    <div class="doc-header">
+      <div class="doc-label">Legal</div>
+      <h1 class="doc-title">Privacy Policy</h1>
+      <p class="doc-meta">Last updated: 2026-02-24</p>
+    </div>
+
+    <div class="doc-section">
+      <p>Skvil is a product by <strong>Arca Network</strong> (CNPJ 61.973.670/0001-89), headquartered at Tv. Dona Paula, 13 — Higien&oacute;polis, S&atilde;o Paulo — SP, 01239-050, Brazil. We take data minimization seriously. This policy explains exactly what data we collect, why, and how long we keep it.</p>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">01</span> What We Collect</h2>
+      <p>We collect only what is necessary to operate the reputation database and the API:</p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Why</th>
+            <th>Stored</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Composite SHA-256 hash</td>
+            <td>Identifies the scanned skill version</td>
+            <td><span class="tag yes">YES</span></td>
+          </tr>
+          <tr>
+            <td>Per-file hashes &amp; file count</td>
+            <td>Validates hash integrity</td>
+            <td><span class="tag yes">YES</span></td>
+          </tr>
+          <tr>
+            <td>Score, risk level, finding details</td>
+            <td>Builds the reputation score. Findings include severity, category, description, file path, line number, and context</td>
+            <td><span class="tag yes">YES</span></td>
+          </tr>
+          <tr>
+            <td>SKILL.md frontmatter metadata</td>
+            <td>Skill identification (name, version, author as declared)</td>
+            <td><span class="tag yes">YES</span></td>
+          </tr>
+          <tr>
+            <td>Skill GitHub URL</td>
+            <td>Triggers behavioral analysis via Crucible sandbox (when provided)</td>
+            <td><span class="tag yes">YES</span></td>
+          </tr>
+          <tr>
+            <td>Crucible behavioral findings</td>
+            <td>Sandbox analysis results (syscalls, targets, severity, description)</td>
+            <td><span class="tag yes">YES</span></td>
+          </tr>
+          <tr>
+            <td>API key identifier (SHA-256 hash of key)</td>
+            <td>Rate limiting and abuse prevention</td>
+            <td><span class="tag yes">YES</span></td>
+          </tr>
+          <tr>
+            <td>IP address</td>
+            <td>Rate limiting and Sybil protection (weekly unique-IP cap). Extracted from Cloudflare proxy headers</td>
+            <td><span class="tag yes">YES</span></td>
+          </tr>
+          <tr>
+            <td>Skill source code</td>
+            <td>Not needed — we only store hashes</td>
+            <td><span class="tag no">NO</span></td>
+          </tr>
+          <tr>
+            <td>Name, email, or other PII</td>
+            <td>Not collected</td>
+            <td><span class="tag no">NO</span></td>
+          </tr>
+          <tr>
+            <td>Cookies or tracking pixels</td>
+            <td>Not used</td>
+            <td><span class="tag no">NO</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">02</span> How We Use It</h2>
+      <ul>
+        <li>Compute and update the exponential moving average (EMA) reputation score per skill hash</li>
+        <li>Respond to <code style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent)">/verify/{`{hash}`}</code> API queries</li>
+        <li>Enforce rate limits per API key and Sybil protection (IP-based unique-key caps)</li>
+        <li>Forward skills to the Crucible sandbox for deep behavioral analysis (when a GitHub URL is provided)</li>
+        <li>Detect abuse patterns in server logs</li>
+        <li>Improve detection patterns (aggregate, anonymized analysis)</li>
+      </ul>
+      <p>We do not sell data, run advertising, or share data with third parties beyond what is described below.</p>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">03</span> Third Parties</h2>
+      <p><strong>Cloudflare</strong> — acts as our CDN and reverse proxy. Your IP address and request headers pass through Cloudflare before reaching our server. See <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare's Privacy Policy</a>.</p>
+      <p><strong>Google Fonts</strong> — the landing page loads Inter and JetBrains Mono from Google Fonts. This involves a request to Google's servers. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>.</p>
+      <p><strong>Crucible</strong> — when a scan includes a GitHub URL, the skill is forwarded to the Crucible sandbox for deep behavioral analysis. Data shared includes: scan ID, skill URL, composite hash, and file hashes. Crucible runs the skill in an isolated environment and returns behavioral findings (syscalls observed, targets accessed). Crucible is operated by Arca Network.</p>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">04</span> Data Retention</h2>
+      <ul>
+        <li><strong>Scan data</strong> (hashes, scores, findings, frontmatter, skill URLs): retained indefinitely as part of the reputation database</li>
+        <li><strong>Crucible findings</strong> (behavioral analysis results): retained indefinitely alongside scan data</li>
+        <li><strong>API keys</strong> (hashed) and associated IP address: retained until revoked</li>
+        <li><strong>Server access logs</strong> (IP, timestamp, path): 30-day rolling window</li>
+        <li><strong>Report submissions</strong>: retained indefinitely to track abuse patterns</li>
+      </ul>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">05</span> Security</h2>
+      <p>The API runs over HTTPS (Cloudflare Full SSL with Origin Certificate). API keys are stored as SHA-256 hashes — the plaintext is shown once at creation and never stored. The database is SQLite with WAL mode on a private VPS.</p>
+      <div class="highlight-box">
+        <p>Found a security issue with how we handle data? Please report it to <a href="mailto:terminal@skvil.com">terminal@skvil.com</a> — see our <a href="https://github.com/Skvil-IA/skvil-kedavra/blob/main/SECURITY.md">Security Policy</a> for details.</p>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">06</span> Your Rights</h2>
+      <p>The only potentially identifying data we store is your IP address (associated with your API key for Sybil protection). If you want your IP removed from our database, or if you believe scan data associated with your skill hash should be removed, contact us at <a href="mailto:terminal@skvil.com">terminal@skvil.com</a> with the relevant API key prefix or composite hash and a reason.</p>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">07</span> Changes</h2>
+      <p>Material changes to this policy will be announced on the <a href="https://github.com/Skvil-IA/skvil-kedavra">GitHub repository</a>. The "last updated" date at the top will always reflect the current version.</p>
+    </div>
+
+    <div class="doc-section">
+      <h2><span class="sec-num">08</span> Contact</h2>
+      <p>Privacy questions: <a href="mailto:terminal@skvil.com">terminal@skvil.com</a></p>
+    </div>
+
+    <footer class="doc-footer">
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="https://github.com/Skvil-IA/skvil-kedavra">GitHub</a>
+        <a href="/terms/">Terms</a>
+        <a href="/privacy/" class="active">Privacy</a>
+      </div>
+      <p class="footer-meta">skvil <span class="claw-mark">///</span> security layer for AI agent ecosystems <span class="claw-mark">·</span> by <a href="https://arcanetwork.com.br" target="_blank" rel="noopener">Arca Network</a></p>
+    </footer>
+  </div>
+</BaseLayout>

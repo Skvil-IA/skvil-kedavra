@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import LandingPage from '../../components/LandingPage.astro'
+import { useTranslations } from '../../i18n/utils'
+
+const t = useTranslations('pt-br')
+---
+
+<BaseLayout
+  title={t('meta.title')}
+  description={t('meta.description')}
+  canonical="https://skvil.com/pt-br/"
+  ogTitle={t('meta.og.title')}
+  ogDescription={t('meta.og.description')}
+  ogImage="https://skvil.com/og-image.png"
+  twitterTitle={t('meta.og.title')}
+  twitterDescription={t('meta.og.description')}
+  lang="pt-br"
+  alternates={[
+    { lang: 'en', href: 'https://skvil.com/' },
+    { lang: 'pt-BR', href: 'https://skvil.com/pt-br/' },
+  ]}
+>
+  <LandingPage lang="pt-br" />
+</BaseLayout>

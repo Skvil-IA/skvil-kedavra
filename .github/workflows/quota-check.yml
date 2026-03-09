@@ -1,0 +1,129 @@
+name: Quota Check
+
+on:
+  schedule:
+    - cron: '0 9 * * *' # Daily 9am UTC
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: read   # allows GITHUB_TOKEN to list GHCR package versions
+    steps:
+      - name: Mask secrets
+        run: |
+          echo "::add-mask::${{ secrets.GH_PAT }}"
+          echo "::add-mask::${{ secrets.DISCORD_WEBHOOK_QUOTA }}"
+
+      - name: Check GitHub quotas and notify Discord
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_QUOTA }}
+        run: |
+          python3 << 'EOF'
+          import json, subprocess, os, sys, calendar
+          from datetime import datetime, timezone
+
+          pat       = os.environ['GH_PAT']
+          gh_token  = os.environ['GH_TOKEN']
+          webhook   = os.environ['DISCORD_WEBHOOK']
+          owner     = 'Skvil-IA'
+          repo      = 'skvil-kedavra'
+
+          def gh(path, params='', token=None):
+              """Call GitHub API; returns parsed JSON or None on error."""
+              url = f'https://api.github.com{path}'
+              if params:
+                  url += f'?{params}'
+              auth = token or pat
+              r = subprocess.run(
+                  ['curl', '-sf',
+                   '-H', f'Authorization: Bearer {auth}',
+                   '-H', 'Accept: application/vnd.github+json',
+                   '-H', 'X-GitHub-Api-Version: 2022-11-28',
+                   url],
+                  capture_output=True, text=True
+              )
+              if r.returncode != 0 or not r.stdout.strip():
+                  return None
+              try:
+                  return json.loads(r.stdout)
+              except json.JSONDecodeError:
+                  return None
+
+          now           = datetime.now(timezone.utc)
+          days_in_month = calendar.monthrange(now.year, now.month)[1]
+          days_left     = days_in_month - now.day
+
+          # ── Actions billable minutes (billing API — exact, not estimated) ─────
+          # Uses GH_PAT because the billing endpoint is user-scoped.
+          billing      = gh(f'/users/{owner}/settings/billing/actions')
+          mins_used    = int((billing or {}).get('total_minutes_used', 0))
+          mins_limit   = int((billing or {}).get('included_minutes', 3000))
+          mins_left    = max(0, mins_limit - mins_used)
+          deploys_left = int(mins_left / 3)  # ~3 min per deploy
+
+          # ── GHCR package versions (GITHUB_TOKEN with packages: read) ──────────
+          # Does not require GH_PAT to have read:packages scope.
+          versions = gh(f'/users/{owner}/packages/container/{repo}/versions',
+                        'per_page=100', token=gh_token)
+          if not isinstance(versions, list):
+              versions = []
+          tagged     = [v for v in versions
+                        if v.get('metadata', {}).get('container', {}).get('tags')]
+          ver_total  = len(versions)
+          ver_tagged = len(tagged)
+
+          # ── Trigger context ───────────────────────────────────────────────────
+          trigger = os.environ.get('GITHUB_EVENT_NAME', 'schedule')
+          if trigger == 'workflow_run':
+              title = '📊 Quotas — após deploy'
+          elif trigger == 'workflow_dispatch':
+              title = '📊 Quotas — check manual'
+          else:
+              title = '📊 Quotas — resumo diário'
+
+          # ── Color ─────────────────────────────────────────────────────────────
+          def pct(used, total):
+              return round(used / total * 100, 1) if total else 0.0
+
+          def bar(p):
+              filled = int(p / 10)
+              return '█' * filled + '░' * (10 - filled) + f' {p:.0f}%'
+
+          min_pct = pct(mins_used, mins_limit)
+          color   = (15158332 if min_pct >= 80 else
+                     16776960 if min_pct >= 50 else
+                     3066993)
+
+          # ── Discord payload ───────────────────────────────────────────────────
+          payload = {
+              'embeds': [{
+                  'title': title,
+                  'color': color,
+                  'fields': [
+                      {
+                          'name': f'⚡ Actions  {mins_used}/{mins_limit} min  ({mins_left} restam, ~{deploys_left} deploys)',
+                          'value': f'`{bar(min_pct)}`',
+                          'inline': False,
+                      },
+                      {
+                          'name': f'📦 GHCR  {ver_tagged} imagens tagged  ({ver_total} versões total)',
+                          'value': f'`{ver_tagged} tagged · {ver_total - ver_tagged} untagged`',
+                          'inline': False,
+                      },
+                  ],
+                  'footer': {'text': f'skvil.com · {days_left} dias até fim do mês'},
+              }]
+          }
+
+          r = subprocess.run([
+              'curl', '-sf', '-X', 'POST', webhook,
+              '-H', 'Content-Type: application/json',
+              '-d', json.dumps(payload),
+          ])
+          ok = '✓' if r.returncode == 0 else '✗'
+          print(f'{ok} Sent: Actions {min_pct}% ({mins_used} min) | GHCR {ver_tagged} tagged')
+          EOF

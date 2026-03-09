@@ -1,0 +1,317 @@
+# Skvil API — Agent Reference
+
+Base URL: https://api.skvil.com
+Version: 0.3.0
+
+## Auth model
+
+X-API-Key: sk_{48 hex chars}    required for: /scan, /report
+No auth:                        /register, /verify/{hash}, /stats, /health, /certified, /catalog, /seal/{hash}.svg, /badge/{hash}.svg
+
+Get a key: POST /register (no auth, instant, free)
+
+## Rate limits
+
+tier=free       50 scans/day
+tier=premium    500 scans/day   <- default from /register
+tier=platform   10000 scans/day
+
+Exceeded -> 429, Retry-After: 86400 (seconds until midnight reset)
+Anti-duplicate: 1 scan per key per skill per day -> 429 if repeated
+
+## Core types
+
+composite_hash  "sha256:" + 64 lowercase hex chars
+                computed as: SHA-256(sorted "path:hash\n" pairs from file_hashes)
+severity        "critical" | "high" | "medium" | "low"
+risk_level      "safe" | "caution" | "danger"
+cert_level      "V1" | "V2" | "V3" | "Gold"
+cert_status     "active" | "revoked" | "expired"
+report_status   "pending" | "reviewed" | "confirmed" | "dismissed"
+timestamp       "2026-02-19T10:00:00Z" (ISO 8601 UTC)
+
+---
+
+## POST /register
+
+No auth. Get a free API key. Store the key immediately — it is shown only once.
+Rate limit: 3 keys per IP per day.
+
+Request: no body required
+
+Response 201:
+{
+  "api_key": "sk_{48 hex}",    <- save this, never shown again
+  "key_prefix": "sk_{8 hex}",  <- safe to display/log
+  "tier": "premium"            <- 500 scans/day
+}
+
+Error 429: IP limit reached, try again the next day
+
+---
+
+## GET /verify/{composite_hash}
+
+No auth. Check if a skill is known and trusted.
+Use this before installing or executing any AI skill.
+
+Path param: composite_hash — "sha256:{64 hex}"
+
+Response 200 — skill not yet scanned:
+{"known": false}
+-> Skill is unknown. Do not install without scanning first.
+
+Response 200 — skill known:
+{
+  "known": true,
+  "reputation_score": 54.0,      <- float 0-100; higher is safer; new skills start at 50
+  "total_scans": 12,             <- number of community scans contributed
+  "certification": "V1",         <- null if not certified by Skvil admins
+  "confirmed_malicious": false,  <- true if a Skvil admin has confirmed at least one report
+  "risk_summary": {
+    "last_score": 70,
+    "last_risk_level": "caution", <- "safe" | "caution" | "danger"
+    "findings_by_severity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 2
+    }
+  },
+  "crucible": {                  <- null if no behavioral analysis yet
+    "status": "clean",           <- "clean" | "suspicious" | "malicious"
+    "score": 95.0,
+    "certified": true,
+    "behavioral_findings": [],   <- list of observed syscall-level findings
+    "analyzed_at": "2026-02-20T10:00:00Z"
+  }
+}
+
+Decision guide:
+- confirmed_malicious = true                                     -> do not install (admin confirmed)
+- reputation_score >= 80 AND certification != null               -> trusted, safe to install
+- reputation_score >= 60 AND last_risk_level = "safe"            -> likely safe
+- reputation_score < 40 OR last_risk_level = "danger"           -> do not install
+- findings_by_severity.critical > 0                              -> do not install
+- crucible.status = "malicious"                                  -> do not install
+- known = false                                                  -> unknown, scan first or reject
+
+Error 422: invalid hash format (must be "sha256:" + 64 hex chars)
+
+---
+
+## POST /scan
+
+Auth: X-API-Key required.
+Submit security scan results for a skill. Server recomputes score from findings.
+Client-supplied score is ignored — always provide accurate findings.
+
+IMPORTANT: composite_hash must equal SHA-256(sorted "path:hash\n" from file_hashes).
+Server validates and rejects mismatches with 422.
+
+Request body:
+{
+  "name": string,                     <- skill name, max 256 chars
+  "composite_hash": "sha256:{64h}",
+  "file_count": integer,              <- 0 to 10000
+  "file_hashes": {                    <- {"relative/path": "{64 hex SHA-256}"}
+    "main.py": "{64 hex}"
+  },
+  "score": integer,                   <- 0-100, ignored by server (send your computed value)
+  "risk_level": "safe"|"caution"|"danger",
+  "findings": [                       <- optional, max 500 items
+    {
+      "severity": "critical"|"high"|"medium"|"low",
+      "category": "network"|"credentials"|"shell"|"file_access"|"obfuscation"|
+                  "deserialization"|"native_code"|"reverse_shell"|
+                  "prompt_injection"|"environment"|"metadata",
+      "description": string,          <- max 1000 chars
+      "file": string,                 <- relative path, max 500 chars
+      "line": integer                 <- optional
+    }
+  ],
+  "frontmatter": {}                   <- optional, SKILL.md metadata dict
+}
+
+Response 201:
+{
+  "scan_id": integer,
+  "reputation_score": float,          <- updated EMA (0-100)
+  "total_scans": integer,
+  "certification": string|null        <- current cert level if any
+}
+
+Errors:
+401 -> missing or invalid X-API-Key
+422 -> validation error or composite_hash does not match file_hashes
+429 -> daily rate limit exceeded (Retry-After: 86400)
+      OR duplicate: already scanned this skill today with this key
+
+---
+
+## POST /report
+
+Auth: X-API-Key required.
+Report a suspicious skill to Skvil admins for review.
+The skill must have been scanned at least once (must be known).
+Daily limit: 10 reports per key.
+
+Request body:
+{
+  "composite_hash": "sha256:{64h}",
+  "reason": string,       <- 10 to 1000 chars, required
+  "details": string       <- optional, max 5000 chars
+}
+
+Response 201:
+{"report_id": integer, "status": "pending"}
+
+Errors:
+401 -> invalid key
+404 -> skill not found (not yet scanned; scan it first or use correct hash)
+422 -> validation error (reason too short or too long)
+429 -> report limit reached (10/day per key)
+      OR already reported this skill today (1 report per key per skill per day)
+
+---
+
+## GET /stats
+
+No auth. Aggregate community counts for dashboards and monitoring.
+
+Response 200:
+{
+  "total": integer,      <- total known skills
+  "trusted": integer,    <- skills with reputation >= 70
+  "critical": integer,   <- skills with at least one critical finding
+  "certified": integer   <- skills with active certification
+}
+
+---
+
+## GET /health
+
+No auth. Check if the API is available. HEAD method also supported (uptime monitors).
+
+Response 200:
+{"status": "ok", "database": "connected"}
+
+Use this to verify connectivity before making authenticated calls.
+
+---
+
+## GET /certified
+
+No auth. List actively certified skills, most recent first. Max 10 results.
+
+Response 200:
+[
+  {
+    "name": string,
+    "composite_hash": "sha256:{64h}",
+    "level": "V1"|"V2"|"V3"|"Gold",
+    "reputation_score": float,
+    "certified_at": "YYYY-MM-DD",
+    "total_scans": integer
+  }
+]
+
+---
+
+## GET /catalog
+
+No auth. Full catalog of certified skills with detailed metadata. Max 100 results.
+Use this to discover available skills, show install instructions, or build a catalog UI.
+
+Response 200:
+[
+  {
+    "name": string,
+    "composite_hash": "sha256:{64h}",
+    "level": "V1"|"V2"|"V3"|"Gold",
+    "reputation_score": float,
+    "certified_at": "YYYY-MM-DD",
+    "total_scans": integer,
+    "skill_url": string|null,        <- install URL (GitHub/GitLab/ClawHub)
+    "provider": string|null,         <- "github"|"gitlab"|"clawhub"
+    "agent": string|null,            <- "openclaw"|"claude"|"codex"|"copilot"|etc.
+    "file_count": integer,
+    "author": string|null,           <- from SKILL.md frontmatter
+    "version": string|null,          <- from SKILL.md frontmatter
+    "description": string|null       <- from SKILL.md frontmatter
+  }
+]
+
+---
+
+## GET /seal/{composite_hash}.svg
+
+No auth. Returns an animated SVG certification seal (CSS keyframes, no JS).
+Embeddable in GitHub READMEs via <img> tag.
+
+Path param: composite_hash — "sha256:{64 hex}"
+
+Response: image/svg+xml
+- Certified skill -> full-color animated seal with level, score, and gear animation
+- Unknown/uncertified skill -> grey "not certified" seal
+Cache-Control: public, max-age=300, s-maxage=60
+
+Usage in markdown:
+![skvil certified](https://api.skvil.com/seal/sha256:{hash}.svg)
+
+---
+
+## GET /badge/{composite_hash}.svg
+
+No auth. Returns a shields.io-style flat badge with certification level and score.
+Lightweight alternative to the animated seal.
+
+Path param: composite_hash — "sha256:{64 hex}"
+
+Response: image/svg+xml
+- Certified skill -> [ skvil certified | V1 | score 91.0 ] with color based on score
+  - Green (#22c55e): score >= 80
+  - Yellow (#eab308): score 50-79
+  - Red (#ef4444): score < 50
+- Unknown/uncertified -> grey [ skvil | not certified ]
+Cache-Control: public, max-age=300, s-maxage=60
+
+Usage in markdown:
+![skvil badge](https://api.skvil.com/badge/sha256:{hash}.svg)
+
+---
+
+## Reputation algorithm
+
+Score from findings (server-side, client score is ignored):
+  base = 100
+  per-finding deductions: critical=25, high=10, medium=5, low=2
+  per-category caps (max deduction per category):
+    network=10, credentials=15, shell=25, file_access=20,
+    obfuscation=15, deserialization=25, native_code=15,
+    reverse_shell=50, prompt_injection=50, environment=10, metadata=25
+  score = max(0, base - sum(capped deductions))
+  if no findings: score = min(score, 70)   <- conservative cap for unverified code
+
+EMA update per accepted scan:
+  new_reputation = old * 0.8 + score * 0.2
+  key age < 7 days: weight = 0.1 instead of 0.2  <- Sybil protection
+  weekly unique-IP cap = 10: if 10 or more distinct source IPs have already
+    updated EMA in the past 7 days, further scans are recorded but do not move EMA
+
+Initial reputation: 50.0
+Range: 0.0 to 100.0
+
+---
+
+## Error format
+
+All errors:
+{"detail": "Human-readable message"}
+
+Status codes:
+401 -> missing or invalid X-API-Key
+404 -> resource not found
+422 -> validation error or missing required header
+429 -> rate limit exceeded (check Retry-After header) or duplicate scan
+500 -> internal server error

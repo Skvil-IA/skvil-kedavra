@@ -1,0 +1,324 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <!-- Dot grid background -->
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.75" fill="rgba(255,255,255,0.04)"/>
+    </pattern>
+
+    <!-- Green radial glow — top-left, mirrors landing page .glow-top -->
+    <radialGradient id="glowGreen" cx="22%" cy="0%" r="58%">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Blue radial glow — right side terminal -->
+    <radialGradient id="glowBlue" cx="88%" cy="50%" r="38%">
+      <stop offset="0%" stop-color="#488BEF" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#488BEF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Brand name gradient green→cyan -->
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#48EFC8"/>
+    </linearGradient>
+
+    <!-- Security barrier gradient (blue pill) -->
+    <linearGradient id="barrierGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="rgba(72,139,239,0)"/>
+      <stop offset="50%"  stop-color="rgba(72,139,239,0.55)"/>
+      <stop offset="100%" stop-color="rgba(72,139,239,0)"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ── Base ──────────────────────────────────────────────────────────── -->
+  <rect width="1200" height="630" fill="#09090b"/>
+  <rect width="1200" height="630" fill="url(#dots)"/>
+  <rect width="1200" height="630" fill="url(#glowGreen)"/>
+  <rect width="1200" height="630" fill="url(#glowBlue)"/>
+
+  <!-- Subtle top border accent -->
+  <line x1="0" y1="0" x2="1200" y2="0" stroke="rgba(34,197,94,0.2)" stroke-width="1.5"/>
+
+  <!-- ── LEFT COLUMN ───────────────────────────────────────────────────── -->
+
+  <!-- Badge pill: [ security layer for AI agents ] -->
+  <rect x="60" y="62" width="288" height="28" rx="14"
+    fill="rgba(34,197,94,0.07)" stroke="rgba(34,197,94,0.22)" stroke-width="1"/>
+  <text x="80" y="81"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11.5" fill="rgba(34,197,94,0.7)">[</text>
+  <text x="91" y="81"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11.5" fill="rgba(255,255,255,0.48)"> security layer for AI agents </text>
+  <text x="337" y="81"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11.5" fill="rgba(34,197,94,0.7)">]</text>
+
+  <!-- Brand: skvil -->
+  <text x="58" y="188"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="96" font-weight="700"
+    fill="url(#brandGrad)"
+    letter-spacing="-2">skvil</text>
+
+  <!-- Tagline -->
+  <text x="60" y="249"
+    font-family="Inter,'Helvetica Neue',Arial,sans-serif"
+    font-size="29" font-weight="600"
+    fill="rgba(255,255,255,0.92)">Scan AI skills before</text>
+  <text x="60" y="292"
+    font-family="Inter,'Helvetica Neue',Arial,sans-serif"
+    font-size="29" font-weight="600"
+    fill="rgba(255,255,255,0.92)">they scan you.</text>
+
+  <!-- Description -->
+  <text x="60" y="337"
+    font-family="Inter,'Helvetica Neue',Arial,sans-serif"
+    font-size="14.5" fill="rgba(255,255,255,0.36)"
+    letter-spacing="0.15">Pattern detection · SHA-256 integrity hashing · Community EMA reputation</text>
+
+  <!-- Feature pills -->
+  <!-- 0 dependencies -->
+  <rect x="60" y="366" width="155" height="30" rx="6"
+    fill="rgba(34,197,94,0.07)" stroke="rgba(34,197,94,0.18)" stroke-width="1"/>
+  <text x="137" y="386"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11.5" fill="rgba(34,197,94,0.82)" text-anchor="middle">0 dependencies</text>
+
+  <!-- 10 categories -->
+  <rect x="226" y="366" width="148" height="30" rx="6"
+    fill="rgba(72,139,239,0.07)" stroke="rgba(72,139,239,0.18)" stroke-width="1"/>
+  <text x="300" y="386"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11.5" fill="rgba(72,139,239,0.82)" text-anchor="middle">10 categories</text>
+
+  <!-- 30+ patterns -->
+  <rect x="385" y="366" width="148" height="30" rx="6"
+    fill="rgba(72,239,200,0.07)" stroke="rgba(72,239,200,0.18)" stroke-width="1"/>
+  <text x="459" y="386"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11.5" fill="rgba(72,239,200,0.82)" text-anchor="middle">30+ patterns</text>
+
+  <!-- ── Mini security pipeline strip ────────────────────────────────── -->
+  <text x="60" y="434"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="7.5" fill="rgba(255,255,255,0.12)" letter-spacing="2.2">SECURITY PIPELINE</text>
+
+  <!-- Pipeline nodes -->
+  <rect x="60"  y="444" width="100" height="30" rx="7"
+    fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+  <text x="110" y="456" text-anchor="middle"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="6.5" fill="rgba(255,255,255,0.2)" letter-spacing="1">SCAN</text>
+  <text x="110" y="468" text-anchor="middle"
+    font-family="Inter,sans-serif"
+    font-size="10" fill="rgba(255,255,255,0.42)">Patterns</text>
+
+  <line x1="160" y1="459" x2="183" y2="459" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+  <polygon points="181,456 186,459 181,462" fill="rgba(255,255,255,0.07)"/>
+
+  <rect x="186" y="444" width="100" height="30" rx="7"
+    fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+  <text x="236" y="456" text-anchor="middle"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="6.5" fill="rgba(255,255,255,0.2)" letter-spacing="1">HASH</text>
+  <text x="236" y="468" text-anchor="middle"
+    font-family="Inter,sans-serif"
+    font-size="10" fill="rgba(255,255,255,0.42)">SHA-256</text>
+
+  <line x1="286" y1="459" x2="309" y2="459" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+  <polygon points="307,456 312,459 307,462" fill="rgba(255,255,255,0.07)"/>
+
+  <rect x="312" y="444" width="116" height="30" rx="7"
+    fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+  <text x="370" y="456" text-anchor="middle"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="6.5" fill="rgba(255,255,255,0.2)" letter-spacing="1">REPUTATION</text>
+  <text x="370" y="468" text-anchor="middle"
+    font-family="Inter,sans-serif"
+    font-size="10" fill="rgba(255,255,255,0.42)">EMA Score</text>
+
+  <line x1="428" y1="459" x2="451" y2="459" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+  <polygon points="449,456 454,459 449,462" fill="rgba(255,255,255,0.07)"/>
+
+  <rect x="454" y="444" width="100" height="30" rx="7"
+    fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+  <text x="504" y="456" text-anchor="middle"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="6.5" fill="rgba(255,255,255,0.2)" letter-spacing="1">DECISION</text>
+  <text x="504" y="468" text-anchor="middle"
+    font-family="Inter,sans-serif"
+    font-size="10" fill="rgba(255,255,255,0.42)">Risk Level</text>
+
+  <line x1="554" y1="459" x2="577" y2="459" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+  <polygon points="575,456 580,459 575,462" fill="rgba(34,197,94,0.28)"/>
+
+  <rect x="580" y="444" width="90" height="30" rx="7"
+    fill="rgba(34,197,94,0.05)" stroke="rgba(34,197,94,0.2)" stroke-width="1"/>
+  <text x="625" y="456" text-anchor="middle"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="6.5" fill="rgba(34,197,94,0.45)" letter-spacing="1">OUTPUT</text>
+  <text x="625" y="468" text-anchor="middle"
+    font-family="Inter,sans-serif"
+    font-size="10" fill="rgba(255,255,255,0.6)">Agent</text>
+
+  <!-- Bottom: domain + tagline -->
+  <text x="60" y="554"
+    font-family="Inter,'Helvetica Neue',Arial,sans-serif"
+    font-size="15" font-weight="500"
+    fill="rgba(255,255,255,0.28)" letter-spacing="0.3">skvil.com</text>
+  <text x="60" y="577"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(255,255,255,0.13)">🦞 security scanner for AI agent ecosystems</text>
+
+  <!-- ── DIVIDER ────────────────────────────────────────────────────────── -->
+  <line x1="750" y1="48" x2="750" y2="582" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+
+  <!-- ── RIGHT COLUMN — TERMINAL CARD ─────────────────────────────────── -->
+  <rect x="772" y="48" width="390" height="538" rx="12"
+    fill="#0d0d11" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+
+  <!-- Terminal header -->
+  <rect x="772" y="48" width="390" height="38" rx="12"
+    fill="rgba(255,255,255,0.03)"/>
+  <!-- Square bottom of header rect (covers rounded bottom corners) -->
+  <rect x="772" y="68" width="390" height="18" fill="rgba(255,255,255,0.03)"/>
+
+  <!-- Window dots -->
+  <circle cx="796" cy="67" r="5" fill="#ef4444" opacity="0.45"/>
+  <circle cx="815" cy="67" r="5" fill="#eab308" opacity="0.45"/>
+  <circle cx="834" cy="67" r="5" fill="#22c55e" opacity="0.45"/>
+
+  <!-- Terminal title -->
+  <text x="967" y="72"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="10.5" fill="rgba(255,255,255,0.18)" text-anchor="middle">skvil_kedavra_scan.py — v0.3.0</text>
+
+  <!-- ── Terminal content ───────────────────────────────────────────────── -->
+
+  <!-- Prompt -->
+  <text x="796" y="110"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="12" fill="rgba(255,255,255,0.42)">$ python3 skvil_kedavra_scan.py</text>
+
+  <text x="796" y="130"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="10.5" fill="rgba(255,255,255,0.2)">scanning 3 skills in ~/.openclaw/skills/</text>
+
+  <!-- Scan results -->
+  <!-- SAFE -->
+  <text x="796" y="162"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="12" font-weight="700" fill="#22c55e">SAFE   </text>
+  <text x="866" y="162"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="12" fill="rgba(255,255,255,0.58)">web-scraper</text>
+  <text x="796" y="180"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="10" fill="rgba(255,255,255,0.22)">       score: 95   sha256:4a2f…c81e</text>
+
+  <!-- CAUTION -->
+  <text x="796" y="208"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="12" font-weight="700" fill="#eab308">CAUTION</text>
+  <text x="874" y="208"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="12" fill="rgba(255,255,255,0.58)">data-export</text>
+  <text x="796" y="226"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="10" fill="rgba(255,255,255,0.22)">       score: 68   sha256:b7d1…3fa9</text>
+
+  <!-- DANGER -->
+  <text x="796" y="254"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="12" font-weight="700" fill="#ef4444">DANGER </text>
+  <text x="866" y="254"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="12" fill="rgba(255,255,255,0.58)">code-runner</text>
+  <text x="796" y="272"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="10" fill="rgba(255,255,255,0.22)">       score: 22   sha256:ff03…a11b</text>
+
+  <!-- Separator 1 -->
+  <line x1="790" y1="292" x2="1148" y2="292"
+    stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+
+  <!-- Findings -->
+  <text x="796" y="312"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(72,139,239,0.82)">finding:</text>
+  <text x="857" y="312"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(255,255,255,0.28)">[reverse_shell] severity: critical</text>
+
+  <text x="796" y="332"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(72,139,239,0.82)">finding:</text>
+  <text x="857" y="332"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(255,255,255,0.28)">[obfuscation]   severity: high</text>
+
+  <!-- Separator 2 -->
+  <line x1="790" y1="352" x2="1148" y2="352"
+    stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+
+  <!-- Done line -->
+  <text x="796" y="374"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="12" fill="#22c55e">done.</text>
+  <text x="840" y="374"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(255,255,255,0.26)"> 3 scanned · 1 flagged · 0 deps</text>
+
+  <!-- Blinking cursor representation -->
+  <rect x="796" y="393" width="8" height="14" rx="1" fill="rgba(34,197,94,0.5)"/>
+
+  <!-- Separator 3 -->
+  <line x1="790" y1="426" x2="1148" y2="426"
+    stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+
+  <!-- Verify API snippet -->
+  <text x="796" y="447"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="10" fill="rgba(255,255,255,0.18)">$ curl api.skvil.com/verify/sha256:4a2f…</text>
+
+  <text x="796" y="468"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(255,255,255,0.28)">{</text>
+
+  <text x="796" y="486"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(255,255,255,0.22)">  "reputation_score": </text>
+  <text x="930" y="486"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(34,197,94,0.9)">95.0</text>
+  <text x="961" y="486"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(255,255,255,0.22)">,</text>
+
+  <text x="796" y="504"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(255,255,255,0.22)">  "certification": </text>
+  <text x="911" y="504"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(72,139,239,0.9)">"V1"</text>
+  <text x="942" y="504"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(255,255,255,0.22)">,</text>
+
+  <text x="796" y="522"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(255,255,255,0.22)">  "confirmed_malicious": </text>
+  <text x="942" y="522"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(239,68,68,0.55)">false</text>
+
+  <text x="796" y="540"
+    font-family="'JetBrains Mono','Courier New',monospace"
+    font-size="11" fill="rgba(255,255,255,0.28)">}</text>
+
+  <!-- Card bottom glow line (green) -->
+  <line x1="772" y1="586" x2="1162" y2="586"
+    stroke="rgba(34,197,94,0.06)" stroke-width="1"/>
+</svg>

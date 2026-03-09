@@ -1,0 +1,26 @@
+# Skvil
+
+> Security scanner and reputation API for AI agent skills. Scan skills for malicious patterns, verify integrity, check community reputation, and manage certifications. Zero dependencies — Python 3.8+ stdlib only.
+
+## Install
+
+- [Install skvil skill](https://skvil.com/skill.md): Full installation guide, commands, usage, and result interpretation for the skvil security scanner skill
+
+## API
+
+Base URL: https://api.skvil.com
+Authentication: X-API-Key header (get a free key via POST /register, no auth required)
+
+- [Check skill safety](https://skvil.com/llms-full.txt): GET /verify/{hash} — no auth, returns reputation score (0-100), risk level, and certification for a skill identified by its SHA-256 composite hash
+- [Submit scan results](https://skvil.com/llms-full.txt): POST /scan — X-API-Key required, submit security findings for a skill and receive updated community reputation score
+- [Report suspicious skill](https://skvil.com/llms-full.txt): POST /report — X-API-Key required, flag a skill for admin review (10/day limit)
+- [Get a free API key](https://skvil.com/llms-full.txt): POST /register — no auth, returns a key valid for 500 scans/day, 3 keys per IP per day
+- [Community stats](https://skvil.com/llms-full.txt): GET /stats — no auth, aggregate counts of scanned, trusted, critical, and certified skills
+- [Skill catalog](https://skvil.com/llms-full.txt): GET /catalog — no auth, full catalog of certified skills with metadata (author, version, description, provider, agent, install URL). Up to 100 skills
+- [Health check](https://skvil.com/llms-full.txt): GET /health — no auth, returns API availability
+
+## Optional
+
+- [Admin: manage reports](https://skvil.com/llms-full.txt): GET /admin/reports, PATCH /admin/reports/{id} — X-Admin-Secret required
+- [Admin: manage certifications](https://skvil.com/llms-full.txt): POST /admin/certify, DELETE /admin/certify/{hash} — X-Admin-Secret required
+- [Full agent reference](https://skvil.com/llms-full.txt): Complete request/response schemas, all error codes, reputation algorithm, decision guide

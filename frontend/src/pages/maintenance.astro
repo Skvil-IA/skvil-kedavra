@@ -1,0 +1,776 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="skvil"
+  robots="noindex, nofollow"
+  bodyClass="maintenance-body"
+>
+  <div class="m-grid"></div>
+  <div class="m-glow"></div>
+  <div class="m-ring"></div>
+  <div class="m-ring"></div>
+  <div class="m-ring"></div>
+  <div class="particles-full" id="particles"></div>
+
+  <div class="maintenance-center">
+    <div class="m-logo">Under Maintenance</div>
+    <div class="m-tagline" id="tagline"></div>
+    <div class="m-status" id="statusBar" title="click me">
+      <span class="status-dot" id="statusDot"></span>
+      <span class="status-text" id="statusText"><span class="status-cursor"></span></span>
+    </div>
+  </div>
+
+  <!-- Easter egg terminal -->
+  <div class="egg-terminal" id="eggTerminal">
+    <div class="egg-header">
+      <div class="egg-header-dots"><span></span><span></span><span></span></div>
+      <div class="egg-header-title">skvil@localhost</div>
+    </div>
+    <button class="egg-close" id="eggClose">&times;</button>
+    <div class="egg-body" id="eggBody">
+      <div class="egg-line"><span class="accent">skvil</span> <span class="dim">secret terminal v0.1</span></div>
+      <div class="egg-line"><span class="dim">type</span> <span class="accent">help</span> <span class="dim">for commands</span></div>
+      <div class="egg-line">&nbsp;</div>
+    </div>
+    <div class="egg-input-row">
+      <span class="egg-prompt">$</span>
+      <input class="egg-input" id="eggInput" type="text" spellcheck="false" autocomplete="off" autofocus>
+    </div>
+  </div>
+
+  <script is:inline>
+    /* ── Grid follows mouse ── */
+    (function() {
+      var grid = document.querySelector('.m-grid');
+      if (!grid) return;
+      document.addEventListener('mousemove', function(e) {
+        var x = ((e.clientX / window.innerWidth) * 100).toFixed(1);
+        var y = ((e.clientY / window.innerHeight) * 100).toFixed(1);
+        var mask = 'radial-gradient(ellipse 400px 400px at ' + x + '% ' + y + '%, black 0%, transparent 70%)';
+        grid.style.maskImage = mask;
+        grid.style.webkitMaskImage = mask;
+      });
+    })();
+
+    /* ── Particles ── */
+    (function() {
+      var c = document.getElementById('particles');
+      if (!c) return;
+      for (var i = 0; i < 20; i++) {
+        var p = document.createElement('div');
+        p.className = Math.random() < 0.25 ? 'particle claw' : 'particle';
+        p.style.left = (Math.random() * 100) + '%';
+        p.style.animationDuration = (5 + Math.random() * 7) + 's';
+        p.style.animationDelay = (Math.random() * 10) + 's';
+        c.appendChild(p);
+      }
+
+      setTimeout(function() {
+        console.log('%c .', 'font-size:1px;');
+        console.log('%c[skvil]%c not everything here is what it seems. look closer at the %cdata-integrity%c attribute. also: try reading this domain name %cbackwards%c.', 'color:#22c55e;font-weight:bold;', 'color:#71717a;', 'color:#22c55e;', 'color:#71717a;', 'color:#22c55e;', 'color:#71717a;');
+      }, 60000);
+    })();
+
+    /* ── Awakening: letter-by-letter reveal ── */
+    (function() {
+      var tag = document.getElementById('tagline');
+      var word = 'sharpening claws';
+      var baseDelay = 800;
+      for (var i = 0; i < word.length; i++) {
+        var span = document.createElement('span');
+        span.className = 'letter';
+        span.textContent = word[i];
+        span.style.animationDelay = (baseDelay + i * 120) + 'ms';
+        tag.appendChild(span);
+      }
+    })();
+
+    /* ── Initializing: status typewriter sequence ── */
+    (function() {
+      var el = document.getElementById('statusText');
+      var dot = document.getElementById('statusDot');
+      var charSpeed = 35;
+      var cursorHtml = '<span class="status-cursor"></span>';
+
+      var sequence = [
+        { text: 'initializing...', type: 'ok', pause: 2000 },
+        { text: 'loading modules...', type: 'ok', pause: 1800 },
+        { text: 'scanning dependencies...', type: 'ok', pause: 1500 },
+        { text: 'ERROR: coffee.service not found', type: 'error', pause: 2500 },
+        { text: 'retrying...', type: 'warn', pause: 1500 },
+        { text: 'retrying harder...', type: 'warn', pause: 1200 },
+        { text: 'segfault at 0xDEADBEEF', type: 'error', pause: 2500 },
+        { text: 'sudo make it work', type: 'warn', pause: 2000 },
+        { text: 'permission denied', type: 'error', pause: 1800 },
+        { text: 'sudo sudo make it work', type: 'warn', pause: 2000 },
+        { text: 'compiling excuses...', type: 'ok', pause: 1800 },
+        { text: 'ERROR: works on my machine', type: 'error', pause: 2500 },
+        { text: 'git blame --someone-else', type: 'warn', pause: 2200 },
+        { text: 'searching stackoverflow...', type: 'ok', pause: 1800 },
+        { text: 'copying answer from 2014...', type: 'ok', pause: 2000 },
+        { text: 'npm install hope', type: 'warn', pause: 1800 },
+        { text: '47 vulnerabilities found', type: 'error', pause: 2500 },
+        { text: 'turning it off and on again', type: 'warn', pause: 2200 },
+        { text: 'praying to the demo gods...', type: 'warn', pause: 2200 },
+        { text: 'rm -rf node_modules && cry', type: 'error', pause: 2500 },
+        { text: 'asking AI for help...', type: 'ok', pause: 1800 },
+        { text: 'AI: "have you tried Rust?"', type: 'warn', pause: 2800 },
+        { text: 'rethinking life choices...', type: 'error', pause: 2500 },
+        { text: 'loading...', type: 'ok', pause: 1500 },
+        { text: 'loading......', type: 'ok', pause: 1200 },
+        { text: 'wait, it compiled??', type: 'warn', pause: 2500 },
+        { text: 'running final checks...', type: 'ok', pause: 1800 },
+        { text: 'almost there...', type: 'ok', pause: 1500 },
+        { text: 'ERROR: almost is not enough', type: 'error', pause: 2500 },
+        { text: 'initializing... (attempt #42)', type: 'warn', pause: 2200 },
+      ];
+
+      var idx = 0;
+
+      function typeText(text, cb) {
+        var i = 0;
+        el.innerHTML = cursorHtml;
+        function typeChar() {
+          if (i < text.length) {
+            el.innerHTML = text.substring(0, i + 1) + cursorHtml;
+            i++;
+            setTimeout(typeChar, charSpeed + Math.random() * 25);
+          } else {
+            if (cb) cb();
+          }
+        }
+        typeChar();
+      }
+
+      function eraseText(cb) {
+        var text = el.textContent || '';
+        var i = text.length;
+        function eraseChar() {
+          if (i > 0) {
+            i--;
+            el.innerHTML = text.substring(0, i) + cursorHtml;
+            setTimeout(eraseChar, 18);
+          } else {
+            el.innerHTML = cursorHtml;
+            if (cb) cb();
+          }
+        }
+        eraseChar();
+      }
+
+      function runNext() {
+        var item = sequence[idx % sequence.length];
+        dot.className = 'status-dot ' + (item.type === 'ok' ? '' : item.type);
+
+        typeText(item.text, function() {
+          setTimeout(function() {
+            eraseText(function() {
+              idx++;
+              setTimeout(runNext, 300);
+            });
+          }, item.pause);
+        });
+      }
+
+      setTimeout(runNext, 3200);
+
+      window._skvil = window._skvil || {};
+      window._skvil.pauseTyping = false;
+      var origRunNext = runNext;
+      runNext = function() {
+        if (window._skvil.pauseTyping) {
+          setTimeout(runNext, 500);
+          return;
+        }
+        origRunNext();
+      };
+    })();
+
+    /* ── Easter egg terminal ── */
+    (function() {
+      var bar = document.getElementById('statusBar');
+      var terminal = document.getElementById('eggTerminal');
+      var body = document.getElementById('eggBody');
+      var input = document.getElementById('eggInput');
+      var closeBtn = document.getElementById('eggClose');
+      var logo = document.querySelector('.m-logo');
+      var glow = document.querySelector('.m-glow');
+
+      var isOpen = false;
+
+      var commands = {
+        help: function() {
+          return [
+            { text: '<span class="accent">available commands:</span>' },
+            { text: '  <span class="accent">help</span>        <span class="dim">show this message</span>' },
+            { text: '  <span class="accent">whoami</span>      <span class="dim">identify yourself</span>' },
+            { text: '  <span class="accent">scan</span>        <span class="dim">run a quick scan</span>' },
+            { text: '  <span class="accent">coffee</span>      <span class="dim">brew some coffee</span>' },
+            { text: '  <span class="accent">hack</span>        <span class="dim">???</span>' },
+            { text: '  <span class="accent">matrix</span>      <span class="dim">take the red pill</span>' },
+            { text: '  <span class="accent">42</span>          <span class="dim">the answer</span>' },
+            { text: '  <span class="accent">clear</span>       <span class="dim">clear terminal</span>' },
+            { text: '  <span class="accent">exit</span>        <span class="dim">close terminal</span>' },
+          ];
+        },
+        whoami: function() {
+          return [
+            { text: '<span class="accent">visitor</span> @ <span class="dim">skvil.com</span>' },
+            { text: '<span class="dim">curiosity level:</span> <span class="warn">suspicious</span>' },
+            { text: '<span class="dim">threat level:</span> <span class="accent">harmless (probably)</span>' },
+          ];
+        },
+        scan: function() {
+          return [
+            { text: '<span class="dim">scanning visitor...</span>' },
+            { text: '<span class="accent">SAFE</span> <span class="dim">browser \u2014 no reverse shells found</span>' },
+            { text: '<span class="warn">CAUTION</span> <span class="dim">cookies \u2014 47 trackers detected</span>' },
+            { text: '<span class="danger">DANGER</span> <span class="dim">open tabs \u2014 128 found, RAM critical</span>' },
+            { text: '<span class="dim">overall score:</span> <span class="warn">54</span> <span class="dim">\u2014 close some tabs</span>' },
+          ];
+        },
+        coffee: function() {
+          return [
+            { text: '<span class="dim">brewing...</span>' },
+            { text: '<span class="danger">ERROR</span>: <span class="dim">coffee.service still not found</span>' },
+            { text: '<span class="dim">suggestion: try</span> <span class="accent">sudo apt install coffee</span>' },
+            { text: '<span class="danger">E:</span> <span class="dim">unable to locate package coffee</span>' },
+            { text: '<span class="warn">falling back to energy drinks</span>' },
+          ];
+        },
+        hack: function() {
+          document.body.style.transition = 'filter 0.3s';
+          document.body.style.filter = 'hue-rotate(90deg) brightness(1.2)';
+          setTimeout(function() {
+            document.body.style.filter = 'hue-rotate(180deg) invert(1)';
+          }, 500);
+          setTimeout(function() {
+            document.body.style.filter = '';
+          }, 1500);
+          return [
+            { text: '<span class="danger">ACCESS DENIED</span>' },
+            { text: '<span class="danger">NICE TRY</span>' },
+            { text: '<span class="dim">incident reported to /dev/null</span>' },
+          ];
+        },
+        matrix: function() {
+          if (logo) {
+            logo.style.transition = 'all 0.5s ease';
+            logo.style.textShadow = '0 0 40px #22c55e, 0 0 80px #22c55e';
+            logo.style.filter = 'brightness(1.5)';
+            setTimeout(function() {
+              logo.style.textShadow = '';
+              logo.style.filter = '';
+            }, 3000);
+          }
+          if (glow) {
+            glow.style.transition = 'opacity 0.5s';
+            glow.style.opacity = '0.8';
+            setTimeout(function() { glow.style.opacity = ''; }, 3000);
+          }
+          return [
+            { text: '<span class="accent">wake up, Neo...</span>' },
+            { text: '<span class="dim">the Matrix has you...</span>' },
+            { text: '<span class="accent">follow the green glow</span>' },
+          ];
+        },
+        '42': function() {
+          return [
+            { text: '<span class="accent">42</span>' },
+            { text: '<span class="dim">the answer to life, the universe,</span>' },
+            { text: '<span class="dim">and why your code doesn\'t compile.</span>' },
+            { text: '&nbsp;' },
+            { text: '<span class="dim">sometimes the answer is to reverse everything.</span>' },
+          ];
+        },
+        'sudo rm -rf /': function() {
+          return [
+            { text: '<span class="danger">ABSOLUTELY NOT</span>' },
+            { text: '<span class="dim">this is a security tool, not a chaos tool</span>' },
+            { text: '<span class="dim">...well, maybe a little chaos</span>' },
+          ];
+        },
+        'sudo': function() {
+          return [
+            { text: '<span class="warn">sudo:</span> <span class="dim">you are not in the sudoers file.</span>' },
+            { text: '<span class="dim">this incident will be reported.</span>' },
+            { text: '<span class="dim">(just kidding, we don\'t log anything)</span>' },
+          ];
+        },
+        'ls': function() {
+          return [
+            { text: '<span class="accent">drwxr-xr-x</span>  <span class="dim">secrets/</span>' },
+            { text: '<span class="accent">-rw-r--r--</span>  <span class="dim">todo.txt</span>' },
+            { text: '<span class="accent">-rwx------</span>  <span class="dim">launch_codes.enc</span>' },
+            { text: '<span class="accent">-rw-r--r--</span>  <span class="dim">definitely_not_a_virus.py</span>' },
+            { text: '<span class="accent">-r--------</span>  <span class="dim">.konami</span>' },
+          ];
+        },
+        'cat .konami': function() {
+          return [
+            { text: '<span class="dim">permission denied: try performing it instead of reading it</span>' },
+          ];
+        },
+        'ls -a': function() {
+          return [
+            { text: '<span class="accent">drwxr-xr-x</span>  <span class="dim">.</span>' },
+            { text: '<span class="accent">drwxr-xr-x</span>  <span class="dim">..</span>' },
+            { text: '<span class="accent">-r--------</span>  <span class="dim">.konami</span>' },
+            { text: '<span class="accent">-r--------</span>  <span class="dim">.mirror</span>' },
+            { text: '<span class="accent">drwxr-xr-x</span>  <span class="dim">secrets/</span>' },
+            { text: '<span class="accent">-rw-r--r--</span>  <span class="dim">todo.txt</span>' },
+            { text: '<span class="accent">-rwx------</span>  <span class="dim">launch_codes.enc</span>' },
+            { text: '<span class="accent">-rw-r--r--</span>  <span class="dim">definitely_not_a_virus.py</span>' },
+          ];
+        },
+        'cat .mirror': function() {
+          return [
+            { text: '<span class="dim">reflection: what if you read this place backwards?</span>' },
+          ];
+        },
+        'cat todo.txt': function() {
+          return [
+            { text: '<span class="dim">1. finish skvil</span>' },
+            { text: '<span class="dim">2. take over the world</span>' },
+            { text: '<span class="dim">3. buy more coffee</span>' },
+            { text: '<span class="dim">4. fix that one bug from 3 months ago</span>' },
+            { text: '<span class="warn">5. actually sleep for once</span>' },
+          ];
+        },
+        destroy: function() {
+          var shakes = 20;
+          var interval = setInterval(function() {
+            var x = (Math.random() - 0.5) * 16;
+            var y = (Math.random() - 0.5) * 16;
+            document.body.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+            shakes--;
+            if (shakes <= 0) {
+              clearInterval(interval);
+              document.body.style.transform = '';
+            }
+          }, 40);
+          if (logo) {
+            logo.style.transition = 'none';
+            logo.style.filter = 'blur(3px) brightness(2)';
+            logo.style.webkitTextFillColor = '#ef4444';
+            setTimeout(function() { logo.style.filter = 'blur(6px) brightness(0.3)'; }, 300);
+            setTimeout(function() {
+              logo.style.transition = 'all 1s ease';
+              logo.style.filter = '';
+              logo.style.webkitTextFillColor = '';
+            }, 1500);
+          }
+          return [
+            { text: '<span class="danger">CRITICAL: kernel panic - not syncing</span>' },
+            { text: '<span class="danger">FATAL: system halted</span>' },
+            { text: '<span class="dim">...just kidding. we\'re fine.</span>' },
+            { text: '<span class="dim">but your heart rate isn\'t.</span>' },
+          ];
+        },
+        nuke: function() {
+          document.body.style.transition = 'all 0.1s';
+          document.body.style.filter = 'brightness(3)';
+          setTimeout(function() { document.body.style.filter = 'brightness(0.1) sepia(1) hue-rotate(-30deg)'; }, 150);
+          setTimeout(function() { document.body.style.filter = 'brightness(0.5) contrast(1.5)'; }, 600);
+          setTimeout(function() { document.body.style.transition = 'all 1.5s ease'; document.body.style.filter = ''; }, 1500);
+          if (glow) {
+            glow.style.transition = 'all 0.3s';
+            glow.style.background = 'radial-gradient(circle, rgba(239,68,68,0.5) 0%, transparent 60%)';
+            glow.style.opacity = '0.8';
+            setTimeout(function() {
+              glow.style.transition = 'all 2s ease';
+              glow.style.background = '';
+              glow.style.opacity = '';
+            }, 2000);
+          }
+          return [
+            { text: '<span class="danger">LAUNCHING NUCLEAR CODES...</span>' },
+            { text: '<span class="danger">3... 2... 1...</span>' },
+            { text: '<span class="danger">BOOM.</span>' },
+            { text: '&nbsp;' },
+            { text: '<span class="dim">just kidding. this is a security tool,</span>' },
+            { text: '<span class="dim">not a Bond villain\'s laptop.</span>' },
+          ];
+        },
+        'rm -rf /': function() {
+          var els = document.querySelectorAll('.maintenance-center > *');
+          els.forEach(function(el, i) {
+            setTimeout(function() {
+              el.style.transition = 'all 0.4s ease';
+              el.style.opacity = '0';
+              el.style.transform = 'scale(0.8) translateY(20px)';
+            }, i * 300);
+          });
+          setTimeout(function() {
+            els.forEach(function(el) {
+              el.style.transition = 'all 0.8s ease';
+              el.style.opacity = '';
+              el.style.transform = '';
+            });
+          }, 3000);
+          return [
+            { text: '<span class="danger">rm: deleting everything...</span>' },
+            { text: '<span class="danger">rm: /skvil... deleted</span>' },
+            { text: '<span class="danger">rm: /hope... deleted</span>' },
+            { text: '<span class="danger">rm: /will-to-live... deleted</span>' },
+            { text: '&nbsp;' },
+            { text: '<span class="accent">ctrl+z ctrl+z ctrl+z</span>' },
+            { text: '<span class="dim">phew. restored from backup.</span>' },
+            { text: '<span class="dim">never do that again.</span>' },
+          ];
+        },
+        livks: function() {
+          var allEls = [logo, document.querySelector('.m-tagline'), bar, terminal];
+          var letters = document.querySelectorAll('.m-tagline .letter');
+          var gridBg = document.querySelector('.m-grid');
+          var rings = document.querySelectorAll('.m-ring');
+
+          var tearOverlay = document.createElement('div');
+          tearOverlay.style.cssText = 'position:fixed;inset:0;z-index:100;pointer-events:none;';
+          document.body.appendChild(tearOverlay);
+          for (var t = 0; t < 8; t++) {
+            var slice = document.createElement('div');
+            var yStart = (t / 8 * 100);
+            var yEnd = ((t + 1) / 8 * 100);
+            slice.style.cssText = 'position:absolute;left:0;right:0;top:' + yStart + '%;height:' + (yEnd - yStart) + '%;background:var(--bg);opacity:0;transition:all 0.15s;';
+            tearOverlay.appendChild(slice);
+            (function(s, delay) {
+              setTimeout(function() {
+                s.style.opacity = '0.9';
+                s.style.transform = 'translateX(' + ((Math.random() - 0.5) * 60) + 'px)';
+              }, delay);
+              setTimeout(function() { s.style.opacity = '0'; s.style.transform = ''; }, delay + 200);
+            })(slice, t * 80);
+          }
+          setTimeout(function() { document.body.removeChild(tearOverlay); }, 1500);
+
+          if (logo) {
+            var logoText = 'skvil';
+            logo.style.webkitTextFillColor = 'var(--accent)';
+            logo.innerHTML = '';
+            for (var li = 0; li < logoText.length; li++) {
+              var sp = document.createElement('span');
+              sp.textContent = logoText[li];
+              sp.style.cssText = 'display:inline-block;transition:all 0.8s cubic-bezier(0.25,0.46,0.45,0.94);background:linear-gradient(180deg,var(--text) 30%,var(--text-muted) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;';
+              logo.appendChild(sp);
+            }
+            var logoSpans = logo.querySelectorAll('span');
+            setTimeout(function() {
+              logoSpans.forEach(function(s) {
+                s.style.transform = 'translate(' + ((Math.random() - 0.5) * 400) + 'px,' + ((Math.random() - 0.5) * 300) + 'px) rotate(' + ((Math.random() - 0.5) * 720) + 'deg)';
+                s.style.opacity = '0.3';
+                s.style.webkitTextFillColor = 'var(--accent)';
+                s.style.filter = 'blur(' + (Math.random() * 4) + 'px)';
+              });
+            }, 400);
+          }
+
+          setTimeout(function() {
+            letters.forEach(function(l) {
+              l.style.transition = 'all 0.6s cubic-bezier(0.25,0.46,0.45,0.94)';
+              l.style.transform = 'translate(' + ((Math.random() - 0.5) * 200) + 'px,' + ((Math.random() - 0.5) * 150) + 'px) rotate(' + ((Math.random() - 0.5) * 360) + 'deg)';
+              l.style.color = 'var(--accent)';
+              l.style.textShadow = '0 0 10px var(--accent)';
+              l.style.opacity = String(0.2 + Math.random() * 0.5);
+            });
+          }, 600);
+
+          if (gridBg) {
+            gridBg.style.transition = 'all 0.5s';
+            gridBg.style.animation = 'none';
+            gridBg.style.transform = 'rotate(45deg) scale(2)';
+            gridBg.style.opacity = '0.6';
+          }
+
+          rings.forEach(function(r) {
+            r.style.transition = 'all 0.8s ease';
+            r.style.transform = 'translate(-50%,-50%) scale(5)';
+            r.style.opacity = '0.6';
+            r.style.borderColor = 'var(--accent)';
+          });
+
+          var rainContainer = document.createElement('div');
+          rainContainer.style.cssText = 'position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden;';
+          document.body.appendChild(rainContainer);
+          var chars = 'SKVIL-KEDAVRA01\u30A2\u30A4\u30A6\u30A8\u30AA\u30AB\u30AD\u30AF\u30B1\u30B3';
+          for (var ri = 0; ri < 40; ri++) {
+            var drop = document.createElement('div');
+            drop.style.cssText = 'position:absolute;top:-20px;font-family:JetBrains Mono,monospace;font-size:14px;color:var(--accent);opacity:' + (0.3 + Math.random() * 0.5) + ';left:' + (Math.random() * 100) + '%;text-shadow:0 0 8px var(--accent);animation:rainDrop ' + (1 + Math.random() * 2) + 's linear ' + (Math.random() * 1.5) + 's forwards;';
+            drop.textContent = chars[Math.floor(Math.random() * chars.length)];
+            rainContainer.appendChild(drop);
+          }
+
+          setTimeout(function() {
+            if (logo) {
+              logo.innerHTML = 'skvil';
+              logo.style.webkitTextFillColor = '';
+            }
+            letters.forEach(function(l) {
+              l.style.transition = 'all 1s ease';
+              l.style.transform = '';
+              l.style.color = '';
+              l.style.textShadow = '';
+              l.style.opacity = '';
+            });
+            if (gridBg) {
+              gridBg.style.transition = 'all 1.5s ease';
+              gridBg.style.transform = '';
+              gridBg.style.opacity = '';
+            }
+            rings.forEach(function(r) {
+              r.style.transition = '';
+              r.style.transform = '';
+              r.style.opacity = '';
+              r.style.borderColor = '';
+            });
+            if (rainContainer.parentNode) document.body.removeChild(rainContainer);
+          }, 5000);
+
+          return [
+            { text: '<span class="accent">livks</span> <span class="dim">\u2014 mirror protocol activated</span>' },
+            { text: '<span class="danger">DECONSTRUCTING REALITY...</span>' },
+            { text: '<span class="dim">every system has a reflection.</span>' },
+            { text: '<span class="dim">you found ours.</span>' },
+          ];
+        },
+        clear: function() {
+          body.innerHTML = '';
+          return [];
+        },
+        exit: function() {
+          closeTerminal();
+          return [];
+        },
+      };
+
+      function addLines(lines) {
+        lines.forEach(function(line, i) {
+          setTimeout(function() {
+            var div = document.createElement('div');
+            div.className = 'egg-line';
+            div.innerHTML = line.text;
+            body.appendChild(div);
+            body.scrollTop = body.scrollHeight;
+          }, i * 80);
+        });
+      }
+
+      function escapeHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function processCommand(cmd) {
+        var trimmed = cmd.trim().toLowerCase();
+        var echo = document.createElement('div');
+        echo.className = 'egg-line';
+        echo.innerHTML = '<span class="accent">$</span> ' + escapeHtml(cmd);
+        body.appendChild(echo);
+        var handler = commands[trimmed];
+        if (!handler) {
+          addLines([{ text: '<span class="dim">command not found:</span> ' + escapeHtml(cmd) },
+                    { text: '<span class="dim">try</span> <span class="accent">help</span>' }]);
+        } else {
+          var result = handler();
+          if (result.length > 0) addLines(result);
+        }
+        setTimeout(function() {
+          var blank = document.createElement('div');
+          blank.className = 'egg-line';
+          blank.innerHTML = '&nbsp;';
+          body.appendChild(blank);
+          body.scrollTop = body.scrollHeight;
+        }, (commands[trimmed] ? commands[trimmed]().length : 2) * 80 + 100);
+      }
+
+      function openTerminal() {
+        if (isOpen) return;
+        isOpen = true;
+        window._skvil.pauseTyping = true;
+        var w = 480;
+        var left = Math.max(16, (window.innerWidth - w) / 2);
+        var top = Math.max(16, window.innerHeight - 380);
+        terminal.style.left = left + 'px';
+        terminal.style.top = top + 'px';
+        terminal.style.width = w + 'px';
+        terminal.style.height = '340px';
+        terminal.classList.add('open');
+        setTimeout(function() { input.focus(); }, 100);
+      }
+
+      function closeTerminal() {
+        isOpen = false;
+        window._skvil.pauseTyping = false;
+        terminal.classList.remove('open');
+      }
+
+      bar.addEventListener('click', openTerminal);
+      closeBtn.addEventListener('click', closeTerminal);
+
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && input.value.trim()) {
+          processCommand(input.value);
+          input.value = '';
+        }
+        if (e.key === 'Escape') closeTerminal();
+      });
+
+      terminal.addEventListener('click', function(e) {
+        if (e.target !== closeBtn && !e.target.closest('.egg-close')) input.focus();
+      });
+
+      var header = terminal.querySelector('.egg-header');
+      var isDragging = false;
+      var dragOffsetX = 0;
+      var dragOffsetY = 0;
+
+      header.addEventListener('mousedown', function(e) {
+        if (e.target.closest('.egg-close')) return;
+        isDragging = true;
+        dragOffsetX = e.clientX - terminal.getBoundingClientRect().left;
+        dragOffsetY = e.clientY - terminal.getBoundingClientRect().top;
+        e.preventDefault();
+      });
+
+      document.addEventListener('mousemove', function(e) {
+        if (!isDragging) return;
+        var x = Math.max(0, Math.min(e.clientX - dragOffsetX, window.innerWidth - 100));
+        var y = Math.max(0, Math.min(e.clientY - dragOffsetY, window.innerHeight - 50));
+        terminal.style.left = x + 'px';
+        terminal.style.top = y + 'px';
+      });
+
+      document.addEventListener('mouseup', function() { isDragging = false; });
+
+      header.addEventListener('touchstart', function(e) {
+        if (e.target.closest('.egg-close')) return;
+        isDragging = true;
+        var touch = e.touches[0];
+        dragOffsetX = touch.clientX - terminal.getBoundingClientRect().left;
+        dragOffsetY = touch.clientY - terminal.getBoundingClientRect().top;
+      }, { passive: true });
+
+      document.addEventListener('touchmove', function(e) {
+        if (!isDragging) return;
+        var touch = e.touches[0];
+        var x = Math.max(0, Math.min(touch.clientX - dragOffsetX, window.innerWidth - 100));
+        var y = Math.max(0, Math.min(touch.clientY - dragOffsetY, window.innerHeight - 50));
+        terminal.style.left = x + 'px';
+        terminal.style.top = y + 'px';
+      }, { passive: true });
+
+      document.addEventListener('touchend', function() { isDragging = false; });
+    })();
+
+    /* ── SECRET: Konami Code ── */
+    (function() {
+      var konamiSeq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+      var konamiPos = 0;
+      var konamiActive = false;
+
+      document.addEventListener('keydown', function(e) {
+        if (konamiActive) return;
+        if (e.key === konamiSeq[konamiPos] || e.key.toLowerCase() === konamiSeq[konamiPos]) {
+          konamiPos++;
+          if (konamiPos === konamiSeq.length) { konamiPos = 0; triggerKonami(); }
+        } else { konamiPos = 0; }
+      });
+
+      function triggerKonami() {
+        konamiActive = true;
+        var logo = document.querySelector('.m-logo');
+        var tagline = document.querySelector('.m-tagline');
+        var statusBar = document.getElementById('statusBar');
+        var gridBg = document.querySelector('.m-grid');
+        var glowEl = document.querySelector('.m-glow');
+        var rings = document.querySelectorAll('.m-ring');
+        var particles = document.getElementById('particles');
+        var letters = document.querySelectorAll('.m-tagline .letter');
+        var eggTerm = document.getElementById('eggTerminal');
+
+        var floaters = [logo, tagline, statusBar];
+        if (eggTerm && eggTerm.classList.contains('open')) floaters.push(eggTerm);
+
+        floaters.forEach(function(el) {
+          if (!el) return;
+          var cx = ((Math.random() - 0.5) * 300);
+          var cy = ((Math.random() - 0.5) * 200);
+          el.style.setProperty('--cx', cx + 'px');
+          el.style.setProperty('--cy', cy + 'px');
+          el.style.animation = 'chaosFloat 2s ease-in-out infinite';
+          el.style.zIndex = '20';
+        });
+
+        if (gridBg) {
+          gridBg.style.animation = 'chaosGrid 3s linear infinite';
+          gridBg.style.opacity = '0.8';
+        }
+
+        if (glowEl) {
+          glowEl.style.transition = 'all 0.5s';
+          glowEl.style.width = '1200px';
+          glowEl.style.height = '1200px';
+          glowEl.style.opacity = '0.7';
+          glowEl.style.animation = 'none';
+          var hue = 0;
+          var hueInterval = setInterval(function() {
+            hue = (hue + 10) % 360;
+            glowEl.style.background = 'radial-gradient(circle, hsla(' + hue + ',80%,50%,0.4) 0%, transparent 60%)';
+          }, 50);
+        }
+
+        rings.forEach(function(r) {
+          r.style.animation = 'none';
+          r.style.transition = 'all 0.5s';
+          r.style.transform = 'translate(-50%,-50%) scale(' + (2 + Math.random() * 4) + ')';
+          r.style.borderColor = 'var(--accent)';
+          r.style.opacity = '0.5';
+        });
+
+        /* Extra particles */
+        if (particles) {
+          for (var pi = 0; pi < 50; pi++) {
+            var p = document.createElement('div');
+            p.className = Math.random() < 0.5 ? 'particle claw' : 'particle';
+            p.style.left = (Math.random() * 100) + '%';
+            p.style.animationDuration = (2 + Math.random() * 4) + 's';
+            p.style.animationDelay = (Math.random() * 2) + 's';
+            particles.appendChild(p);
+          }
+        }
+
+        /* Restore after 8s */
+        setTimeout(function() {
+          konamiActive = false;
+          floaters.forEach(function(el) {
+            if (!el) return;
+            el.style.animation = '';
+            el.style.zIndex = '';
+          });
+          if (gridBg) {
+            gridBg.style.animation = '';
+            gridBg.style.opacity = '';
+          }
+          if (glowEl) {
+            clearInterval(hueInterval);
+            glowEl.style.transition = 'all 2s ease';
+            glowEl.style.width = '';
+            glowEl.style.height = '';
+            glowEl.style.opacity = '';
+            glowEl.style.animation = '';
+            glowEl.style.background = '';
+          }
+          rings.forEach(function(r) {
+            r.style.animation = '';
+            r.style.transition = '';
+            r.style.transform = '';
+            r.style.borderColor = '';
+            r.style.opacity = '';
+          });
+        }, 8000);
+      }
+    })();
+  </script>
+</BaseLayout>

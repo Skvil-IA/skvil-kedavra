@@ -1,0 +1,105 @@
+---
+// Admin panel — client-side only, no SSR needed.
+// Authentication: X-Admin-Secret entered at runtime, stored in sessionStorage.
+// All API calls go to https://api.skvil.com from the browser.
+import '../../styles/global.css'
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="x-api-url" content={import.meta.env.PUBLIC_API_URL ?? 'https://api.skvil.com'}>
+  <title>skvil admin</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+
+<!-- ── Login ──────────────────────────────────────────── -->
+<div id="login">
+  <div class="login-card">
+    <div class="login-logo">skvil</div>
+    <div class="login-sub">admin panel</div>
+    <label for="secret-input">X-Admin-Secret</label>
+    <input type="password" id="secret-input" placeholder="sk_…" autocomplete="off">
+    <div id="login-error"></div>
+    <button class="btn-primary" id="login-btn">Enter</button>
+  </div>
+</div>
+
+<!-- ── App ────────────────────────────────────────────── -->
+<div id="app">
+  <aside>
+    <div class="sidebar-logo">skvil <span>/ admin</span></div>
+    <nav>
+      <button class="active" data-tab="overview">
+        <span class="nav-icon">◈</span> Overview
+      </button>
+      <button data-tab="skills">
+        <span class="nav-icon">◇</span> Skills
+      </button>
+      <button data-tab="keys">
+        <span class="nav-icon">⌗</span> API Keys
+      </button>
+      <button data-tab="scans">
+        <span class="nav-icon">◎</span> Scans
+      </button>
+      <button data-tab="reports" id="nav-reports">
+        <span class="nav-icon">⚑</span> Reports
+        <span class="nav-badge" id="pending-count" style="display:none"></span>
+      </button>
+    </nav>
+    <div class="sidebar-maintenance">
+      <div class="maintenance-row">
+        <div class="maintenance-dot live" id="maint-dot"></div>
+        <span class="maintenance-label" id="maint-label">Live</span>
+      </div>
+      <button class="btn-maintenance" id="maint-btn">—</button>
+      <div style="margin-top: 12px;"></div>
+      <button class="btn btn-green" id="mock-btn" style="width: 100%; border-style: dashed;">Enable Mock Data</button>
+    </div>
+    <div class="sidebar-logout">
+      <button id="logout-btn">Logout</button>
+    </div>
+  </aside>
+
+  <div id="main">
+    <div id="page-header">
+      <div id="page-title">Overview</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="header-status" id="refresh-status" style="display:none;gap:8px">
+          <span id="refresh-label" style="font-size:11px"></span>
+          <button id="refresh-btn" title="Refresh now" class="btn-refresh">↻</button>
+        </div>
+        <div class="header-status">
+          <div class="status-dot" id="health-dot"></div>
+          <span id="health-label">checking…</span>
+        </div>
+      </div>
+    </div>
+    <div id="content">
+      <div class="loading">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal ──────────────────────────────────────────── -->
+<div id="modal-overlay">
+  <div id="modal-box">
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ── Toasts ─────────────────────────────────────────── -->
+<div id="toast-container"></div>
+
+<script is:inline src="/admin.js"></script>
+
+</body>
+</html>
